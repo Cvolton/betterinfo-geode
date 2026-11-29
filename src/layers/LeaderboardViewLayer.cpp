@@ -77,6 +77,9 @@ bool LeaderboardViewLayer::init(BILeaderboardMode mode, int accountID) {
 }
 
 void LeaderboardViewLayer::onTabChanged(CCObject* object) {
+    object->retain();
+    object->autorelease();
+
     auto btn = static_cast<TabButton*>(object);
     if(!btn) return;
 
