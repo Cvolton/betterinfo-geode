@@ -95,22 +95,6 @@ std::string TimeUtils::timestampToHumanReadable(time_t timestamp) {
     return "Less than 1 minute";
 }
 
-double TimeUtils::getRobTopTime() {
-    // For an unknown reason, RobTop only uses the bottom 20 bits of the time
-    // This implementation gets the current timestamp that is compatible
-    // with things like GLM->m_challengeTime
-
-    #ifdef GEODE_IS_ANDROID
-        // Remember what I just said?
-        // This is a lie on Android! Rob uses the full timestamp there!
-        return TimeUtils::getFullDoubleTime();
-    #else
-        struct timeb timebuffer;
-        ftime(&timebuffer);
-        return (timebuffer.time & 0xfffff) + timebuffer.millitm / 1000.0;
-    #endif
-}
-
 double TimeUtils::getFullDoubleTime() {
     // Same output as getRobTopTime, but with the full timestamp
 

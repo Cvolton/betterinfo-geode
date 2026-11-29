@@ -18,15 +18,6 @@ class BI_DLL $modify(BIRewardsPage, RewardsPage) {
         RewardTypeSelectLayer::create()->show();
     }
 
-    void onTimeRefresh(float dt){
-        if(!m_fields->m_timeLabel) return;
-
-        double time = 0xFFFFF - TimeUtils::getRobTopTime();
-        m_fields->m_timeLabel->setString(
-            fmt::format("Time until timer bug: {}", GameToolbox::getTimeString(time, false)).c_str()
-        );
-    }
-
     /*
      * Hooks
      */
@@ -44,20 +35,6 @@ class BI_DLL $modify(BIRewardsPage, RewardsPage) {
         historyBtn->setPosition({-147,-87});
         historyBtn->setID("history-button"_spr);
         m_buttonMenu->addChild(historyBtn);
-
-        // The bug does not occur on Android,
-        // see TimeUtils::getRobTopTime for more information
-        #ifndef GEODE_IS_ANDROID
-            m_fields->m_timeLabel = CCLabelBMFont::create("Time until timer bug: 3 years", "goldFont.fnt");
-            m_fields->m_timeLabel->setID("timer-bug-label"_spr);
-            m_fields->m_timeLabel->setScale(.45f);
-            m_fields->m_timeLabel->setPosition({0,-95});
-            m_fields->m_timeLabel->setVisible(false);
-            m_buttonMenu->addChild(m_fields->m_timeLabel);
-
-            this->getScheduler()->scheduleSelector(schedule_selector(BIRewardsPage::onTimeRefresh), this, 1, false);
-            onTimeRefresh(0);
-        #endif
 
         return true;
     }

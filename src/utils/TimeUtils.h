@@ -12,7 +12,6 @@ namespace TimeUtils {
     BI_DLL std::string minutesSeconds(int value);
     BI_DLL std::string timestampToHumanReadable(time_t timestamp);
 
-    BI_DLL double getRobTopTime();
     BI_DLL double getFullDoubleTime();
 
     BI_DLL std::time_t isoStringToTime(std::string_view time_str);
