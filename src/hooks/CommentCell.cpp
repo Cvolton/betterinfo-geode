@@ -126,57 +126,12 @@ class BI_DLL $modify(BICommentCell, CommentCell) {
              */
              if(Mod::get()->getSettingValue<bool>("exact-comment-date"))
              if(auto dateLabel = typeinfo_cast<CCLabelBMFont*>(m_mainLayer->getChildByIDRecursive("date-label"))) {
-                int stamp = 0;
-                if(auto timestamp = typeinfo_cast<CCInteger*>(m_comment->getUserObject("key_15"_spr))) {
-                    stamp = timestamp->getValue();
-                }
-
                 auto date = fmt::format(
                     "{} | {} ago",
-                    TimeUtils::timeToString(stamp, true),
+                    TimeUtils::timeToString(m_comment->m_uploadDateUnix, true),
                     m_comment->m_uploadDate
                 );
                 dateLabel->setString(date.c_str());
-
-                /*static std::map<std::tuple<int, int, bool>, std::string> dateCache; // levelID, commentID, accountComment -> date
-                int levelId = std::abs(m_accountComment ? b->m_accountID : b->m_levelID);
-                auto idPair = std::make_tuple(levelId, b->m_commentID, m_accountComment);
-                auto cacheIt = dateCache.find(idPair);
-                if(cacheIt != dateCache.end()) {
-                    auto date = fmt::format(
-                        "{} | {} ago",
-                        cacheIt->second,
-                        m_comment->m_uploadDate
-                    );
-                    dateLabel->setString(date.c_str());
-                    return;
-                }
-
-                m_fields->m_dateListener.spawn(
-                    ServerUtils::getBaseRequest().get(fmt::format("https://history.geometrydash.eu/api/v1/date/comment/{}/{}/{}/", levelId, b->m_commentID, m_accountComment ? "account" : "level")),
-                    [this, dateLabel, idPair] (web::WebResponse response) {
-                        auto json = response.json();
-                        if(!response.ok() || json.isErr()) {
-                            log::error("Error while getting exact date for comment {}: {} - {}", dateLabel->getString(), response.code(), response.string().unwrapOr("No response"));
-                            return;
-                        }
-
-                        auto jsonRes = json.unwrap();
-                        auto timeString = TimeUtils::isoTimeToString(jsonRes["approx"]["estimation"].asString().unwrapOr(""));
-                        if(timeString == "NA") timeString = TimeUtils::isoTimeToString(jsonRes["low"]["estimation"].asString().unwrapOr(""));
-                        
-                        dateCache[idPair] = timeString;
-
-                        auto date = fmt::format(
-                            "{} | {} ago",
-                            timeString,
-                            m_comment->m_uploadDate
-                        );
-                        if(date.empty()) return;
-
-                        dateLabel->setString(date.c_str());
-                    }
-                );*/
             }
         }
     }
