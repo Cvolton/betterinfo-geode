@@ -1,17 +1,27 @@
 #include "CulledScoreCell.h"
 #include "CulledScoreListView.h"
+#include "../utils.hpp"
 
 void CulledScoreCell::loadFromData(CCObject* object) {
     m_score = static_cast<GJUserScore*>(object);
 }
 
+template<typename T>
+static TableViewCell* createCell(float width, float height, GJUserScore* score) {
+    auto cell = new T("g", width, height);
+    cell->autorelease();
+    cell->loadFromScore(score);
+    return cell;
+}
+
 void CulledScoreCell::draw() {
     if(!m_scoreCell && m_score) {
-        auto cell = new GJScoreCell("g", m_width, m_height);
-        cell->autorelease();
-        cell->loadFromScore(m_score);
-        m_mainLayer->addChild(cell);
-        m_scoreCell = cell;
+        if(BetterInfo::useCompactScoreCells()) {
+            m_scoreCell = createCell<GJCompactUserCell>(m_width, m_height, m_score);
+        } else {
+            m_scoreCell = createCell<GJScoreCell>(m_width, m_height, m_score);
+        }
+        m_mainLayer->addChild(m_scoreCell);
     }
 
     if(!m_colorChecked) {

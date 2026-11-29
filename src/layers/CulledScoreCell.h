@@ -7,7 +7,7 @@ using namespace geode::prelude;
 
 class BI_DLL CulledScoreCell : public GenericListCell {
         Ref<GJUserScore> m_score = nullptr;
-        GJScoreCell* m_scoreCell = nullptr;
+        TableViewCell* m_scoreCell = nullptr;
         bool m_colorChecked = false;
         
         void draw() override;

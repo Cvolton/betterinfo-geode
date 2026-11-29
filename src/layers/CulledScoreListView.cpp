@@ -1,4 +1,5 @@
 #include "CulledScoreListView.h"
+#include "../utils.hpp"
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
@@ -10,7 +11,7 @@ CulledScoreListView* CulledScoreListView::create(cocos2d::CCArray* data, float w
     } else {
         ret->m_accountID = GJAccountManager::sharedState()->m_accountID;
     }
-    ret->init(data, width, height, 55.f);
+    ret->init(data, width, height, BetterInfo::useCompactScoreCells() ? 40.f : 55.f);
     ret->autorelease();
     return ret;
 }

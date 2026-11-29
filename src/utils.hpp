@@ -115,4 +115,6 @@ namespace BetterInfo {
     BI_DLL std::pair<time_t, time_t> getLevelDates(GJGameLevel* level);
 
     BI_DLL GJUserScore* createSelfScore();
+
+    BI_DLL bool useCompactScoreCells();
 }

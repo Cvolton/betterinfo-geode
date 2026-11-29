@@ -1092,3 +1092,10 @@ GJUserScore* BetterInfo::createSelfScore() {
     }
     return myScore;
 }
+
+bool BetterInfo::useCompactScoreCells() {
+    if(auto mod = Loader::get()->getLoadedMod("cvolton.compact_lists")) {
+        return mod->getSettingValue<bool>("enable-compact-scores");
+    }
+    return false;
+}
