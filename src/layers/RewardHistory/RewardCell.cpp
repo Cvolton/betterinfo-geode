@@ -50,7 +50,7 @@ std::string RewardCell::getDisplayName() {
         if(key == fmt::format("{:04}", idx, key)) return "Ad Chest";
     }
 
-    std::array<const char*, 3> chestNames2 = {"Zolguroth", "Help Screen", "Reddit"};
+    std::array<const char*, 4> chestNames2 = {"Zolguroth", "Help Screen", "Reddit", "Spotlight"};
     for(auto name : chestNames2) {
         if(key == fmt::format("{:04}", idx, key)) return name;
         idx++;
