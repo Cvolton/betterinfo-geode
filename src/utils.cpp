@@ -183,6 +183,10 @@ bool BetterInfo::isStarUseless(GJSearchObject* searchObject){
     || searchObject->m_searchType == SearchType::EventSafe
     || searchObject->m_searchType == SearchType::FeaturedLite
     || searchObject->m_searchType == SearchType::Bonus
+    || searchObject->m_searchType == SearchType::Hyped
+    || searchObject->m_searchType == SearchType::DailyVault
+    || searchObject->m_searchType == SearchType::WeeklyVault
+    || searchObject->m_searchType == SearchType::EventVault
     || isLocal(searchObject);
 }
 
