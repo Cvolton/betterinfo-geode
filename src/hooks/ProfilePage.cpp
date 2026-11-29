@@ -209,6 +209,10 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
             this->m_buttons->addObject(accountIDBtn);
         }
 
+        if(auto followHint = m_mainLayer->getChildByID("follow-hint")) {
+            followHint->setVisible(false);
+        }
+
     }
 
     bool init(int id, bool a2){
