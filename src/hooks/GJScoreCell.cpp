@@ -46,10 +46,9 @@ class BI_DLL $modify(BIGJScoreCell, GJScoreCell) {
             playerMenu->setID("player-icon-menu"_spr);
         }
 
-        auto timestamp = typeinfo_cast<CCInteger*>(b->getUserObject("key_64"_spr));
-        if(timestamp && timestamp->getValue() > 0) {
+        if(m_score->m_friendTimestamp > 0) {
             auto label = Label::create(
-                fmt::format("Friends since: {}", TimeUtils::timeToString(timestamp->getValue(), true)),
+                fmt::format("Friends since: {}", TimeUtils::timeToString(m_score->m_friendTimestamp, true)),
                 "chatFont.fnt"
             );
             label->setScale(.4f);
