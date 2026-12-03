@@ -7,11 +7,12 @@
 
 using namespace geode::prelude;
 
-class BI_DLL LevelSearchViewLayer : public BIViewLayer, public LevelManagerDelegate, public BISearchObjectDelegate {
+class BI_DLL LevelSearchViewLayer : public BIViewLayer, public LevelManagerDelegate, public BISearchObjectDelegate, public TableViewCellDelegate {
     BISearchObject m_searchObj;
     Ref<GJSearchObject> m_gjSearchObj = nullptr;
     Ref<GJSearchObject> m_gjSearchObjOptimized = nullptr;
     Ref<GJSearchObject> m_gjSearchObjLoaded = nullptr;
+    Ref<LevelBrowserLayer> m_levelBrowserLayer = nullptr;
     cocos2d::CCLabelBMFont* m_statusText = nullptr;
     std::deque<GJGameLevel*> m_unloadedLevels;
     std::deque<GJGameLevel*> m_allLevels;
@@ -60,4 +61,6 @@ public:
     void onEnter();
     void onEnterTransitionDidFinish();
     void update(float dt);
+
+    virtual bool cellPerformedAction(TableViewCell* cell, int listType, CellAction action, cocos2d::CCNode* parent);
 };

@@ -201,7 +201,7 @@ void LevelSearchViewLayer::loadPage(bool reload){
 
     auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-    m_listView = CustomListView::create(currentPage, BoomListType::Level, 220.f, 356.f);
+    m_listView = CustomListView::create(currentPage, this, 220.f, 356.f, 0, BoomListType::Level, 0.f);
     BIViewLayer::loadPage();
 }
 
@@ -403,4 +403,15 @@ void LevelSearchViewLayer::update(float dt) {
         m_gjSearchObjOptimized ? fmt::format("Loading (online page {}){}", m_gjSearchObjOptimized->m_page, m_failedAttempts > 0 ? fmt::format(" (att. {})", m_failedAttempts) : std::string("")).c_str() :
         (m_data->count() > m_lastIndex ? "Loading (next page)" : "Loading (current page)")
     );
+}
+
+bool LevelSearchViewLayer::cellPerformedAction(TableViewCell* cell, int listType, CellAction action, cocos2d::CCNode* parent) {
+    if(!m_levelBrowserLayer && m_gjSearchObj) m_levelBrowserLayer = LevelBrowserLayer::create(m_gjSearchObj);
+
+    if(m_levelBrowserLayer) {
+        log::info("LevelSearchViewLayer: cellPerformedAction: {} {} {}", listType, (int) action, parent);
+        return m_levelBrowserLayer->cellPerformedAction(cell, listType, action, parent);
+    }
+
+    return false;
 }
