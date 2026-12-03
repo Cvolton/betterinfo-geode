@@ -164,10 +164,20 @@ class BI_DLL $modify(BILevelCell, LevelCell) {
         refreshUsername();
         //this->getScheduler()->scheduleSelector(schedule_selector(BILevelCell::checkHover), this, 0.1f, false);
 
-        //TODO: layout for ID node in Node ID mod
+        const int maxDaily = 100000;
+        const int maxWeekly = 200000;
+
+        int dailyID = m_level->m_dailyID > 0 ? m_level->m_dailyID : m_level->m_recallDailyID;
+        auto dailyText = fmt::format(
+            "{} #{}",
+            dailyID >= maxWeekly ? "Event"
+                : dailyID >= maxDaily ? "Weekly" 
+                : "Daily",
+            dailyID % maxDaily
+        );
 
         auto idTextNode = CCLabelBMFont::create(fmt::format("#{}", m_level->m_levelID.value()).c_str(), "chatFont.fnt");
-        idTextNode->setPosition({346,m_height - 1});
+        idTextNode->setPosition({m_width - 10, m_height - 1});
         if(m_level->m_dailyID == 0 && Loader::get()->isModLoaded("n.level-pronouns")) {
             if(m_compactView) idTextNode->setPositionX(idTextNode->getPositionX() - 23.f);
             else idTextNode->setPositionY(idTextNode->getPositionY() - 6.f);
@@ -176,6 +186,7 @@ class BI_DLL $modify(BILevelCell, LevelCell) {
         idTextNode->setScale(m_compactView ? 0.45f : 0.6f);
         idTextNode->setColor({51,51,51});
         idTextNode->setOpacity(152);
+        idTextNode->setAlignment(kCCTextAlignmentRight);
         idTextNode->setID("level-id-label"_spr);
         if(Mod::get()->getSettingValue<bool>("show-level-ids")) m_mainLayer->addChild(idTextNode);
         if(m_level->m_dailyID > 0 || Mod::get()->getSettingValue<bool>("white-id")){
@@ -185,18 +196,8 @@ class BI_DLL $modify(BILevelCell, LevelCell) {
 
         if(m_level->m_dailyID > 0){
             idTextNode->setPositionX(363);
-
-            const int maxDaily = 100000;
-            const int maxWeekly = 200000;
-
             auto dailyTextNode = CCLabelBMFont::create(
-                fmt::format(
-                    "{} #{}",
-                    m_level->m_dailyID >= maxWeekly ? "Event"
-                        : m_level->m_dailyID >= maxDaily ? "Weekly" 
-                        : "Daily",
-                    m_level->m_dailyID % maxDaily
-                ).c_str(), 
+                dailyText.c_str(), 
                 "chatFont.fnt"
             );
             dailyTextNode->setPosition({363,89});
@@ -208,6 +209,8 @@ class BI_DLL $modify(BILevelCell, LevelCell) {
             if(Mod::get()->getSettingValue<bool>("show-level-ids")) m_mainLayer->addChild(dailyTextNode);
 
             BetterInfoCache::sharedState()->cacheLevel(m_level);
+        } else if(dailyID > 0) {
+            idTextNode->setString(fmt::format(fmt::runtime(m_compactView ? "{} | #{}" : "{}\n#{}"), dailyText, m_level->m_levelID.value()).c_str());
         }
 
         /*if(auto songLabel = m_mainLayer->getChildByID("song-name")) {
