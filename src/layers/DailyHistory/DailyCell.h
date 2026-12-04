@@ -10,6 +10,7 @@ class BI_DLL DailyCell : public GenericListCell {
         
         void draw() override;
         void onView(cocos2d::CCObject* sender);
+        void onViewNormal(cocos2d::CCObject* sender);
         void onLeaderboards(cocos2d::CCObject* sender);
         void onInfo(cocos2d::CCObject* sender);
         int getTotalDiamonds();

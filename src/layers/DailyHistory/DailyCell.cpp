@@ -158,37 +158,53 @@ void DailyCell::loadFromData(CCObject* object) {
     auto menu = CCMenu::create();
     menu->setID("menu"_spr);
 
-    auto viewSprite = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
-    viewSprite->setScale(.5f);
-    auto viewBtn = CCMenuItemSpriteExtra::create(
-        viewSprite,
+    constexpr static float buttonScale = 0.8f;
+    constexpr static float gap = 41.f;
+
+    auto viewSprite2 = CCSpriteWithHue::createWithSpriteFrameName("GJ_playBtn2_001.png");
+    viewSprite2->setHue(90.f);
+    viewSprite2->setScale(.5f * buttonScale);
+    auto viewBtn2 = CCMenuItemSpriteExtra::create(
+        viewSprite2,
         this,
         menu_selector(DailyCell::onView)
     );
     //viewBtn->setPosition({42, -132});
-    viewBtn->setPosition(CCPoint(327, 28) - (winSize / 2));
+    viewBtn2->setPosition(CCPoint(332, 28) - (winSize / 2));
+    viewBtn2->setID("view-daily-button"_spr);
+    menu->addChild(viewBtn2);
+
+    auto viewSprite = CCSprite::createWithSpriteFrameName("GJ_playBtn2_001.png");
+    viewSprite->setScale(.5f * buttonScale);
+    auto viewBtn = CCMenuItemSpriteExtra::create(
+        viewSprite,
+        this,
+        menu_selector(DailyCell::onViewNormal)
+    );
+    //viewBtn->setPosition({42, -132});
+    viewBtn->setPosition(viewBtn2->getPosition() - CCPoint(gap * buttonScale, 0));
     viewBtn->setID("view-button"_spr);
     menu->addChild(viewBtn);
 
     auto leaderboardSprite = CCSprite::createWithSpriteFrameName("GJ_levelLeaderboardBtn_001.png");
-    leaderboardSprite->setScale(.85f);
+    leaderboardSprite->setScale(.85f * buttonScale);
     auto leaderboardBtn = CCMenuItemSpriteExtra::create(
         leaderboardSprite,
         this,
         menu_selector(DailyCell::onLeaderboards)
     );
-    leaderboardBtn->setPosition(viewBtn->getPosition() - CCPoint(40, 0));
+    leaderboardBtn->setPosition(viewBtn->getPosition() - CCPoint(gap * buttonScale, 0));
     leaderboardBtn->setID("leaderboard-button"_spr);
     menu->addChild(leaderboardBtn);
 
     auto infoSprite = CCSprite::createWithSpriteFrameName("GJ_infoBtn_001.png");
-    infoSprite->setScale(.85f);
+    infoSprite->setScale(.85f * buttonScale);
     auto infoBtn = CCMenuItemSpriteExtra::create(
         infoSprite,
         this,
         menu_selector(DailyCell::onInfo)
     );
-    infoBtn->setPosition(leaderboardBtn->getPosition() - CCPoint(40, 0));
+    infoBtn->setPosition(leaderboardBtn->getPosition() - CCPoint(gap * buttonScale, 0));
     infoBtn->setID("info-button"_spr);
     menu->addChild(infoBtn);
 
@@ -217,7 +233,53 @@ DailyCell* DailyCell::create(const char* key, CCSize size) {
     return ret;
 }
 
+inline int normalizeDailyID(int dailyID) {
+    auto GLM = GameLevelManager::sharedState();
+    if(dailyID > 200000) {
+        if(dailyID >= GLM->m_eventID) dailyID--;
+        return dailyID;
+    }
+
+    if(dailyID > 100000) {
+        if(dailyID >= 100077) dailyID--;
+        if(dailyID >= GLM->m_weeklyID) dailyID--;
+    } else {
+        std::vector<int> removedIDs = {246, 269, 464, 680, 718, 762, 894, 925/*, 2252 (unlisted so still has the slot) */};
+        int offset = 0;
+
+        for(auto id : removedIDs) {
+            if(dailyID >= id) offset++;
+        }
+        if(dailyID >= GLM->m_dailyID) offset++;
+
+        dailyID -= offset;
+    }
+
+    return dailyID;
+}
+
 void DailyCell::onView(CCObject* sender){
+    auto GLM = GameLevelManager::sharedState();
+    auto GM = GameManager::sharedState();
+
+    auto currentDaily = m_level->m_dailyID > 200000 ? std::max(GLM->m_eventID, GLM->m_currentEventID) :
+        m_level->m_dailyID > 100000 ? std::max(GLM->m_weeklyID, GLM->m_currentWeeklyID) :
+        std::max(GLM->m_dailyID, GLM->m_currentDailyID);
+
+    auto targetPage = std::max(0, (normalizeDailyID(currentDaily) - normalizeDailyID(m_level->m_dailyID)) / 10);
+
+    GM->m_currentLevelID = m_level->m_levelID;
+
+    auto searchObject = GJSearchObject::create(SearchType::DailyVault);
+    searchObject->m_page = targetPage;
+
+    auto browserLayer = LevelBrowserLayer::scene(searchObject);
+    auto transitionFade = CCTransitionFade::create(0.5, browserLayer);
+
+    CCDirector::sharedDirector()->pushScene(transitionFade);
+}
+
+void DailyCell::onViewNormal(CCObject* sender){
     auto searchObject = GJSearchObject::create(SearchType::Search, std::to_string(m_level->m_levelID));
     auto browserLayer = LevelBrowserLayer::scene(searchObject);
 
