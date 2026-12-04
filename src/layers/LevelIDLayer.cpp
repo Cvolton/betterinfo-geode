@@ -69,9 +69,31 @@ void LevelIDLayer::onPlatformerLeaderboard(cocos2d::CCObject* sender){
     });
 }
 
+void LevelIDLayer::onEditorSound(cocos2d::CCObject* sender){
+    auto level = GJEditorSoundConfig::create();
+    level->m_soundID = getNumber();
+
+    onClose(sender);
+
+    Loader::get()->queueInMainThread([level = Ref(level)]() {
+        InfoLayer::create(nullptr, nullptr, nullptr, level)->show();
+    });
+}
+
+void LevelIDLayer::onLevelList(cocos2d::CCObject* sender){
+    auto number = getNumber();
+    auto levelList = GJLevelList::create();
+    levelList->m_listID = number;
+
+    onClose(sender);
+
+    Loader::get()->queueInMainThread([levelList = Ref(levelList)]() {
+        InfoLayer::create(nullptr, nullptr, levelList, nullptr)->show();
+    });
+}
 
 bool LevelIDLayer::init(){
-    if(!CvoltonAlertLayerStub::init({220.0f, 150.0f}, 0.8f)) return false;
+    if(!CvoltonAlertLayerStub::init({220.0f, 170.0f}, 0.8f)) return false;
 
     auto title = createTextLabel("ID Search", {0,57}, 0.7f, m_buttonMenu, "goldFont.fnt");
     title->setID("title-label"_spr);
@@ -81,7 +103,7 @@ bool LevelIDLayer::init(){
     m_textNode->setAllowedChars("-0123456789");
     m_textNode->setMaxLabelScale(0.7f);
     m_textNode->setMaxLabelWidth(140);
-    m_textNode->setPosition({0,6});
+    m_textNode->setPosition({0,21});
     m_textNode->setID("id-input"_spr);
     m_buttonMenu->addChild(m_textNode);
 
@@ -89,7 +111,7 @@ bool LevelIDLayer::init(){
     infoBg->setContentSize({300,60});
     infoBg->setColor({123,60,31});
     m_buttonMenu->addChild(infoBg, -1);
-    infoBg->setPosition({0,6});
+    infoBg->setPosition({0,21});
     infoBg->setScale(0.6f);
     infoBg->setID("id-background"_spr);
 
@@ -100,7 +122,7 @@ bool LevelIDLayer::init(){
         this,
         menu_selector(LevelIDLayer::onLevelComments)
     );
-    buttonButton->setPosition({-47,-28});
+    buttonButton->setPosition({-47,-13});
     buttonButton->setID("comments-button"_spr);
     m_buttonMenu->addChild(buttonButton);
 
@@ -111,7 +133,7 @@ bool LevelIDLayer::init(){
         this,
         menu_selector(LevelIDLayer::onAccountProfile)
     );
-    profileButton->setPosition({47,-28});
+    profileButton->setPosition({47,-13});
     profileButton->setID("profile-button"_spr);
     m_buttonMenu->addChild(profileButton);
 
@@ -122,7 +144,7 @@ bool LevelIDLayer::init(){
         this,
         menu_selector(LevelIDLayer::onClassicLeaderboard)
     );
-    buttonButton->setPosition({-47,-54});
+    buttonButton->setPosition({-47,-39});
     buttonButton->setID("classic-lb-button"_spr);
     m_buttonMenu->addChild(buttonButton);
 
@@ -133,8 +155,30 @@ bool LevelIDLayer::init(){
         this,
         menu_selector(LevelIDLayer::onPlatformerLeaderboard)
     );
-    profileButton->setPosition({47,-54});
+    profileButton->setPosition({47,-39});
     profileButton->setID("platformer-lb-button"_spr);
+    m_buttonMenu->addChild(profileButton);
+
+    profileSprite = ButtonSprite::create("Editor Sound", 100, true, "goldFont.fnt", "GJ_button_01.png", 30, 0.8f);
+    profileSprite->setScale(.75f);
+    profileButton = CCMenuItemSpriteExtra::create(
+        profileSprite,
+        this,
+        menu_selector(LevelIDLayer::onEditorSound)
+    );
+    profileButton->setPosition({-47,-65});
+    profileButton->setID("editor-sound-button"_spr);
+    m_buttonMenu->addChild(profileButton);
+
+    profileSprite = ButtonSprite::create("Level List", 100, true, "goldFont.fnt", "GJ_button_01.png", 30, 0.8f);
+    profileSprite->setScale(.75f);
+    profileButton = CCMenuItemSpriteExtra::create(
+        profileSprite,
+        this,
+        menu_selector(LevelIDLayer::onLevelList)
+    );
+    profileButton->setPosition({47,-65});
+    profileButton->setID("level-list-button"_spr);
     m_buttonMenu->addChild(profileButton);
 
     return true;
