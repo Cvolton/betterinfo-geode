@@ -19,6 +19,7 @@ public:
 	Ref<cocos2d::CCDictionary> m_practiceAttemptDict = CCDictionary::create();
 	Ref<cocos2d::CCDictionary> m_listFolderAssignmentsDict = CCDictionary::create();
 
+	bool m_refusedMigration = false;
 	bool m_canMigrate = false;
 
 	matjson::Value m_diffJson = matjson::Value();

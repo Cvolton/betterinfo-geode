@@ -95,6 +95,7 @@ void BetterInfoStats::encodeDataTo(DS_Dictionary* data) {
     data->setDictForKey("normalAttempt", m_normalAttemptDict);
     data->setDictForKey("practiceAttempt", m_practiceAttemptDict);
     data->setDictForKey("listFolderAssignments", m_listFolderAssignmentsDict);
+    data->setBoolForKey("refusedMigration", m_refusedMigration);
 }
 
 void BetterInfoStats::dataLoaded(DS_Dictionary* data) {
@@ -118,6 +119,8 @@ void BetterInfoStats::dataLoaded(DS_Dictionary* data) {
 
     auto listFolderAssignmentsDict = static_cast<CCDictionary*>(data->getObjectForKey("listFolderAssignments"));
     if(listFolderAssignmentsDict) m_listFolderAssignmentsDict = listFolderAssignmentsDict;
+
+    m_refusedMigration = data->getBoolForKey("refusedMigration");
 }
 
 void BetterInfoStats::firstLoad() {
@@ -277,6 +280,7 @@ void BetterInfoStats::finishLoading() {
 }
 
 void BetterInfoStats::checkShouldMigrate() {
+    if(m_refusedMigration) return;
     // frame delay so saves are established
     Loader::get()->queueInMainThread([this]() {
         ButtonSettingPressedEventV3(Mod::get(), "import").listen([this] (auto buttonKey) {
