@@ -19,6 +19,8 @@ public:
 	Ref<cocos2d::CCDictionary> m_practiceAttemptDict = CCDictionary::create();
 	Ref<cocos2d::CCDictionary> m_listFolderAssignmentsDict = CCDictionary::create();
 
+	bool m_canMigrate = false;
+
 	matjson::Value m_diffJson = matjson::Value();
 
 	bool init();
@@ -45,10 +47,13 @@ public:
 	void logPlay(GJGameLevel* level);
 	time_t getPlay(GJGameLevel* level, bool last);
 	std::string keyForLevel(GJGameLevel* level);
+	GJGameLevel* levelForKey(std::string_view key);
 	void logAttempt(GJGameLevel* level, bool practice);
 	int getAttempts(GJGameLevel* level, bool practice);
 	std::string keyForList(GJLevelList* list);
 	void setListFolder(GJLevelList* list, int folder);
 	int getListFolder(GJLevelList* list);
 	void finishLoading();
+	void checkShouldMigrate();
+	void offerMigration();
 };
