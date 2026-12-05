@@ -279,10 +279,14 @@ void BetterInfoStats::finishLoading() {
 void BetterInfoStats::checkShouldMigrate() {
     // frame delay so saves are established
     Loader::get()->queueInMainThread([this]() {
-        auto checkDict = [this](CCDictionary* dict, auto&& predicate) {
+        ButtonSettingPressedEventV3(Mod::get(), "import").listen([this] (auto buttonKey) {
+            this->runMigration();
+        }).leak();
+
+        auto checkDict = [this](CCDictionary* dict, auto&& conversion, auto&& predicate) {
             for (auto [key, value] : CCDictionaryExt<std::string, CCString*>(dict)) {
                 if (auto level = levelForKey(key)) {
-                    if (predicate(level, BetterInfo::stoi(value->getCString()))) {
+                    if (predicate(level, conversion(value->getCString()))) {
                         return true;
                     }
                 }
@@ -290,8 +294,13 @@ void BetterInfoStats::checkShouldMigrate() {
             return false;
         };
 
-        m_canMigrate = checkDict(m_practiceAttemptDict, [](GJGameLevel*, int attempts) { 
+        m_canMigrate = checkDict(m_practiceAttemptDict, BetterInfo::stoi, [](GJGameLevel*, int attempts) { 
                 return attempts > 0; 
+            }) || checkDict(m_normalDict, BetterInfo::strtol, [](GJGameLevel* level, time_t timestamp) { 
+                if(level->m_newNormalPercent2 < 100) return false;
+
+                auto firstPlayed = LevelUtils::firstPlayed(level);
+                return !((firstPlayed > 0 && timestamp >= firstPlayed) || timestamp <= 0 || timestamp >= INT_MAX);
             });
     });
 }
@@ -301,7 +310,7 @@ void BetterInfoStats::offerMigration() {
 
     auto popup = PopupManager::get().quickPopup(
         "BetterInfo Level Stats", 
-        "Some <cl>level statistics</c> (practice mode attempt count) collected by <cg>BetterInfo</c> were added to Geometry Dash in <co>2.209</c>.\nWould you like to <cy>import</c> them to your save file?",
+        "Some <cl>level statistics</c> collected by <cg>BetterInfo</c> were added to Geometry Dash in <co>2.209</c>.\nWould you like to <cy>import</c> them to your save file?",
         "No",
         "Yes",
         [this](FLAlertLayer* layer, bool btn2) {
@@ -311,33 +320,92 @@ void BetterInfoStats::offerMigration() {
                 log::error("Failed to back up CCBetterInfoStats.dat before migration");
             }
 
-            std::vector<std::string> keysToRemove;
+            // please wait layer
+            Ref layerColor = CCLayerColor::create({0, 0, 0, 200});
+            CCScene::get()->addChild(layerColor, CCScene::get()->getHighestChildZ() + 1);
 
-            // migrate practice attempts
-            for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(m_practiceAttemptDict)) {
-                if(auto level = levelForKey(key)) {
-                    auto attempts = BetterInfo::stoi(value->getCString());
-                    level->m_practiceAttempts += attempts;
-                    keysToRemove.push_back(key);
-                }
-            }
+            auto label = Label::create("Please wait...", "goldFont.fnt");
+            label->setPosition(layerColor->getContentSize() / 2 + CCPoint{0, 20});
+            layerColor->addChild(label);
 
-            for(const auto& key : keysToRemove) {
-                m_practiceAttemptDict->removeObjectForKey(key);
-            }
-            keysToRemove.clear();
+            auto label2 = Label::create("Importing level stats", "chatFont.fnt");
+            label2->setScale(1.1f);
+            label2->setPosition(layerColor->getContentSize() / 2 - CCPoint{0, 5});
+            layerColor->addChild(label2);
 
-            // and we're done
-            PopupManager::get().quickPopup(
-                "BetterInfo Level Stats",
-                "<cl>Level statistics</c> have been\n<cg>imported</c> to your save file.",
-                "OK",
-                nullptr,
-                [](FLAlertLayer* layer, bool btn2) {},
-                250.f
-            ).showQueue();
+            // start migration
+            Loader::get()->queueInMainThread([this, layerColor] {
+                Loader::get()->queueInMainThread([this, layerColor] {
+                    this->runMigration();
+                    layerColor->removeFromParent();
+                });
+            });
         },
         340.f
     );
     popup.showQueue();
+}
+
+void BetterInfoStats::runMigration() {
+    std::vector<std::string> keysToRemove;
+
+    log::info("Starting migration of BetterInfo stats to Geometry Dash save file");
+    log::NestScope nest;
+
+    // migrate practice attempts
+    for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(m_practiceAttemptDict)) {
+        if(auto level = levelForKey(key)) {
+            auto attempts = BetterInfo::stoi(value->getCString());
+            level->m_practiceAttempts += attempts;
+            keysToRemove.push_back(key);
+            log::info("Migrated {} practice attempts for level {} ({}), new total: {}", attempts, level->m_levelID, level->m_levelName.c_str(), level->m_practiceAttempts);
+        }
+    }
+
+    for(const auto& key : keysToRemove) {
+        m_practiceAttemptDict->removeObjectForKey(key);
+    }
+    keysToRemove.clear();
+
+    // migrate normal completions
+    for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(m_normalDict)) {
+        if(auto level = levelForKey(key)) {
+            auto timestamp = BetterInfo::strtol(value->getCString());
+            if(level->m_newNormalPercent2 >= 100) {
+                auto firstPlayed = LevelUtils::firstPlayed(level);
+                if((firstPlayed > 0 && timestamp >= firstPlayed) || timestamp <= 0 || timestamp >= INT_MAX) {
+                    continue;
+                }
+
+                level->ensureSessionLog();
+                level->m_sessionLogDirty = true;
+                if(!level->m_sessionLog.empty()) level->m_sessionLog += "|";
+                level->m_sessionLog += fmt::format("{}:100::{}:100", timestamp, level->m_attemptTime);
+                level->m_completions++;
+                if(level->m_lastExitedUnix <= 0) level->m_lastExitedUnix = timestamp;
+                if(level->m_deathTrackerFormatVersion < 2) level->m_deathTrackerFormatVersion = 2;
+                keysToRemove.push_back(key);
+                log::info("Migrated normal completion for level {} ({}), new total completions: {}", level->m_levelID, level->m_levelName.c_str(), level->m_completions);
+            }
+        }
+    }
+
+    auto GM = GameManager::sharedState();
+    GM->m_quickSave = true;
+    GM->save(false);
+    GM->m_quickSave = false;
+    this->save();
+
+    // and we're done
+    /*PopupManager::get().quickPopup(
+        "BetterInfo Level Stats",
+        "<cl>Level statistics</c> have been\n<cg>imported</c> to your save file.",
+        "OK",
+        nullptr,
+        [](FLAlertLayer* layer, bool btn2) {},
+        250.f
+    ).showQueue();*/
+
+    m_canMigrate = false;
+    Notification::create("Level statistics have been\nimported into your save file.", NotificationIcon::Success)->show();
 }

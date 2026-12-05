@@ -56,4 +56,5 @@ public:
 	void finishLoading();
 	void checkShouldMigrate();
 	void offerMigration();
+	void runMigration();
 };

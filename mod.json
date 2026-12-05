@@ -35,6 +35,13 @@
         }
     },
     "settings": {
+        "import": {
+            "type": "button",
+            "buttons": {
+                "import-btn": "Import stats into vanilla save"
+            },
+            "description": "Before 2.209, BetterInfo used to collect Practice Attempt and Normal Completion data in its own save file. This button imports this data into the vanilla save file, so it can be used by the game itself and backed up by the cloud Save feature."
+        },
         "auto-submit": {
             "name": "Auto submit to leaderboards",
             "description": "Automatically submits your level score to the level leaderboards upon exiting a level",
