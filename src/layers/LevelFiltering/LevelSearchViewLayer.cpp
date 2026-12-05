@@ -5,6 +5,32 @@
 
 #include <fmt/format.h>
 
+class PseudoLevelBrowserLayer : public LevelBrowserLayer {
+    LevelSearchViewLayer* m_owner;
+public:
+    static PseudoLevelBrowserLayer* create(LevelSearchViewLayer* owner, GJSearchObject* gjSearchObj) {
+        auto ret = new PseudoLevelBrowserLayer();
+        if (ret && ret->init(gjSearchObj)) {
+            ret->m_owner = owner;
+            ret->autorelease();
+        } else {
+            delete ret;
+            ret = nullptr;
+        }
+        return ret;
+    }
+
+    virtual void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) {
+        LevelBrowserLayer::FLAlert_Clicked(layer, btn2);
+
+        log::info("LevelSearchViewLayer: PseudoLevelBrowserLayer: FLAlert_Clicked: {} {}", layer->getTag(), btn2);
+
+        if(layer->getTag() == 7) {
+            m_owner->loadPage();
+        }
+    }
+};
+
 LevelSearchViewLayer* LevelSearchViewLayer::create(std::deque<GJGameLevel*> allLevels, BISearchObject searchObj) {
     auto ret = new LevelSearchViewLayer();
     if (ret && ret->init(allLevels, searchObj)) {
@@ -406,7 +432,7 @@ void LevelSearchViewLayer::update(float dt) {
 }
 
 bool LevelSearchViewLayer::cellPerformedAction(TableViewCell* cell, int listType, CellAction action, cocos2d::CCNode* parent) {
-    if(!m_levelBrowserLayer && m_gjSearchObj) m_levelBrowserLayer = LevelBrowserLayer::create(m_gjSearchObj);
+    if(!m_levelBrowserLayer && m_gjSearchObj) m_levelBrowserLayer = PseudoLevelBrowserLayer::create(this, m_gjSearchObj);
 
     if(m_levelBrowserLayer) {
         log::info("LevelSearchViewLayer: cellPerformedAction: {} {} {}", listType, (int) action, parent);
