@@ -49,7 +49,7 @@ void DailyCell::loadFromData(CCObject* object) {
     title->limitLabelWidth(170, .7f, .4f);
     title->setID("title-label"_spr);
     if(GameStatsManager::sharedState()->hasCompletedOnlineLevel(m_level->m_levelID)) {
-        title->setColor({0, 0, 255});
+        title->setColor({175, 255, 255});
     }
     if(auto level = LevelUtils::getLevelFromSaved(m_level->m_levelID)) {
         if(level->m_newNormalPercent2 >= 100) title->setColor({255,255,100});
