@@ -23,8 +23,6 @@ public:
     virtual void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) {
         LevelBrowserLayer::FLAlert_Clicked(layer, btn2);
 
-        log::info("LevelSearchViewLayer: PseudoLevelBrowserLayer: FLAlert_Clicked: {} {}", layer->getTag(), btn2);
-
         if(layer->getTag() == 7) {
             m_owner->loadPage();
         }
@@ -435,7 +433,6 @@ bool LevelSearchViewLayer::cellPerformedAction(TableViewCell* cell, int listType
     if(!m_levelBrowserLayer && m_gjSearchObj) m_levelBrowserLayer = PseudoLevelBrowserLayer::create(this, m_gjSearchObj);
 
     if(m_levelBrowserLayer) {
-        log::info("LevelSearchViewLayer: cellPerformedAction: {} {} {}", listType, (int) action, parent);
         return m_levelBrowserLayer->cellPerformedAction(cell, listType, action, parent);
     }
 
