@@ -15,4 +15,6 @@ namespace LevelUtils {
     BI_DLL int levelDifficultyAsInt(GJGameLevel* level);
     BI_DLL int levelDemonDifficultyAsInt(GJGameLevel* level);
     BI_DLL bool levelHasCollectedCoins(GJGameLevel* level, bool skipCacheCall = false);
+
+    BI_DLL bool isSameArray(cocos2d::CCArray* a, cocos2d::CCArray* b);
 }

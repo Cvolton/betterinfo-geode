@@ -48,3 +48,20 @@ bool LevelUtils::levelHasCollectedCoins(GJGameLevel* level, bool skipCacheCall) 
     }
     return true;
 }
+
+bool LevelUtils::isSameArray(cocos2d::CCArray* a, cocos2d::CCArray* b) {
+    if(a == nullptr && b == nullptr) return true;
+    if(a == nullptr || b == nullptr) return false;
+    if(a->count() != b->count()) return false;
+
+    for(size_t i = 0; i < a->count(); i++) {
+        auto x = typeinfo_cast<GJGameLevel*>(a->objectAtIndex(i));
+        auto y = typeinfo_cast<GJGameLevel*>(b->objectAtIndex(i));
+
+        if(x == nullptr && y == nullptr) continue;
+        if(x == nullptr || y == nullptr) return false;
+        if(x->m_levelID != y->m_levelID) return false;
+    }
+
+    return true;
+}

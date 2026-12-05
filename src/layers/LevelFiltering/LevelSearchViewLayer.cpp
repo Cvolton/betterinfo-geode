@@ -99,6 +99,7 @@ void LevelSearchViewLayer::unload() {
     if(m_gjSearchObj) m_gjSearchObj->m_page = 0;
 
     m_data = nullptr;
+    m_lastResult = nullptr;
 }
 
 void LevelSearchViewLayer::reload() {
@@ -150,6 +151,7 @@ void LevelSearchViewLayer::startLoading(){
 
     while(auto key = ServerUtils::getStoredOnlineLevels(searchObj->getKey())) {
         loadLevelsFinished(key, "");
+        if(m_finished) return;
         
         //recursive loop for played type
         if(!m_gjSearchObj) return startLoading();
@@ -248,6 +250,11 @@ void LevelSearchViewLayer::loadLevelsFinished(cocos2d::CCArray* levels, const ch
 
     m_failedAttempts = 0;
 
+    if(LevelUtils::isSameArray(levels, m_lastResult)) {
+        setTextStatus(true);
+        return;
+    }
+
     for(size_t i = 0; i < levels->count(); i++) {
         auto level = static_cast<GJGameLevel*>(levels->objectAtIndex(i));
         if(level == nullptr) continue;
@@ -257,6 +264,7 @@ void LevelSearchViewLayer::loadLevelsFinished(cocos2d::CCArray* levels, const ch
 
     loadPage(false);
 
+    m_lastResult = levels;
     if(!std::string_view(key).empty()) startLoading();
 }
 
