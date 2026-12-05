@@ -1,6 +1,8 @@
 #include "LevelUtils.h"
 #include "ServerUtils.h"
 #include "../managers/BetterInfoCache.h"
+#include <asp/iter/Split.hpp>
+#include <ranges>
 
 GJGameLevel* LevelUtils::getLevelFromSaved(int levelID) {
     return static_cast<GJGameLevel*>(GameLevelManager::sharedState()->m_onlineLevels->objectForKey(std::to_string(levelID)));
@@ -47,4 +49,55 @@ bool LevelUtils::levelHasCollectedCoins(GJGameLevel* level, bool skipCacheCall) 
         if(coinDict->objectForKey(key) == nullptr && coinDict2->objectForKey(key) == nullptr) return false;
     }
     return true;
+}
+
+time_t LevelUtils::vanillaCompletionTime(GJGameLevel* level) {
+    level->ensureSessionLog();
+    
+    for(auto session : string::splitView(level->m_sessionLog, "|") | std::views::reverse) {
+        if(percentForSession(session) == 100) {
+            return timeForSession(session);
+        }
+    }
+
+    if(!level->m_currentSessionAttempts.empty()) {
+        for(auto percentStr : asp::iter::split(level->m_currentSessionAttempts, ',')) {
+            if(percentStr.starts_with("100")) {
+                return level->m_sessionStartUnix;
+            }
+        }
+    }
+
+    return 0;
+}
+
+int LevelUtils::percentForSession(std::string_view session) {
+    auto parts = string::splitView(session, ':');
+    if(parts.size() < 5) return 0;
+
+    auto percentStr = parts[4];
+    if(percentStr.contains('x')) percentStr = percentStr.substr(0, percentStr.find('x'));
+
+    return BetterInfo::stoi(percentStr);
+}
+
+time_t LevelUtils::timeForSession(std::string_view session) {
+    auto parts = string::splitView(session, ':');
+    if(parts.size() < 5) return 0;
+
+    auto timeStr = parts[0];
+
+    return BetterInfo::strtol(timeStr);
+}
+
+time_t LevelUtils::firstPlayed(GJGameLevel* level) {
+    level->ensureSessionLog();
+
+    auto sessions = string::splitView(level->m_sessionLog, "|");
+    if(sessions.empty()) return level->m_sessionStartUnix;
+
+    auto firstSession = sessions.front();
+    auto ret = timeForSession(firstSession);
+    if(ret <= 0) return level->m_sessionStartUnix;
+    return ret;
 }

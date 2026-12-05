@@ -135,7 +135,7 @@ void BetterInfoStats::establishListFolders() {
 }
 
 void BetterInfoStats::logCompletion(GJGameLevel* level, bool practice) {
-    if(getCompletion(level, practice) != 0) return;
+    if(getCompletion(level, practice, false) != 0) return;
 
     logCompletion(level, practice, std::time(nullptr));
 }
@@ -149,13 +149,21 @@ void BetterInfoStats::logCompletion(GJGameLevel* level, bool practice, time_t ti
     this->saveTemp();
 }
 
-time_t BetterInfoStats::getCompletion(GJGameLevel* level, bool practice) {
+time_t BetterInfoStats::getCompletion(GJGameLevel* level, bool practice, bool allowVanilla) {
     auto dict = practice ? m_practiceDict : m_normalDict;
 
-    auto ret = dict->valueForKey(keyForLevel(level));
-    if(std::string_view(ret->getCString()).empty()) return 0;
+    auto val = dict->valueForKey(keyForLevel(level));
 
-    return BetterInfo::strtol(ret->getCString());
+    time_t ret = BetterInfo::strtol(val->getCString());
+    if(allowVanilla && !practice) {
+        time_t vanilla = LevelUtils::vanillaCompletionTime(level);
+        if(ret <= 0) ret = vanilla;
+        else if(vanilla > 0 && std::abs(vanilla - ret) > 86400) {
+            ret = std::min(ret, vanilla);
+        }
+    }
+
+    return ret;
 }
 
 void BetterInfoStats::logPlay(GJGameLevel* level) {
@@ -163,13 +171,13 @@ void BetterInfoStats::logPlay(GJGameLevel* level) {
     auto idString = keyForLevel(level);
     auto timeString = CCString::create(std::to_string(std::time(nullptr)).c_str());
 
-    /*m_lastPlayedDict->setObject(timeString, idString);
-    m_diffJson["lastPlayed"][idString] = timeString->getCString();*/
+    m_lastPlayedDict->setObject(timeString, idString);
+    m_diffJson["lastPlayed"][idString] = timeString->getCString();
 
-    /*if(getPlay(level, false) == 0 && level->m_normalPercent <= 0) {
+    if(getPlay(level, false) == 0 && level->m_normalPercent <= 0) {
         m_firstPlayedDict->setObject(timeString, idString);
         m_diffJson["firstPlayed"][idString] = timeString->getCString();
-    }*/
+    }
 
 
     if(level->m_normalPercent == 100 && getCompletion(level, false) == 0) logCompletion(level, false, -1);
@@ -181,10 +189,11 @@ void BetterInfoStats::logPlay(GJGameLevel* level) {
 time_t BetterInfoStats::getPlay(GJGameLevel* level, bool last) {
     auto dict = last ? m_lastPlayedDict : m_firstPlayedDict;
     auto ret = dict->valueForKey(keyForLevel(level));
-    if (ret->length() == 0) return 0;
 
     time_t dictTime = BetterInfo::strtol(ret->getCString());
-    time_t levelTime = last ? level->m_lastExitedUnix : level->m_firstPlayedUnix;
+    time_t levelTime = last ? level->m_lastExitedUnix : LevelUtils::firstPlayed(level);
+    if(levelTime <= 0) return dictTime;
+    if(dictTime <= 0) return levelTime;
 
     return last ? std::max(dictTime, levelTime) : std::min(dictTime, levelTime);
 }
@@ -283,10 +292,6 @@ void BetterInfoStats::checkShouldMigrate() {
 
         m_canMigrate = checkDict(m_practiceAttemptDict, [](GJGameLevel*, int attempts) { 
                 return attempts > 0; 
-            }) || checkDict(m_firstPlayedDict, [](GJGameLevel* level, int timestamp) {
-                return timestamp < level->m_firstPlayedUnix || level->m_firstPlayedUnix == 0;
-            }) || checkDict(m_lastPlayedDict, [](GJGameLevel* level, int timestamp) {
-                return timestamp > level->m_lastExitedUnix; 
             });
     });
 }
@@ -296,7 +301,7 @@ void BetterInfoStats::offerMigration() {
 
     auto popup = PopupManager::get().quickPopup(
         "BetterInfo Level Stats", 
-        "Some <cl>level statistics</c> collected by <cg>BetterInfo</c> were added to Geometry Dash in <co>2.209</c>.\nWould you like to <cy>import</c> them to your save file?",
+        "Some <cl>level statistics</c> (practice mode attempt count) collected by <cg>BetterInfo</c> were added to Geometry Dash in <co>2.209</c>.\nWould you like to <cy>import</c> them to your save file?",
         "No",
         "Yes",
         [this](FLAlertLayer* layer, bool btn2) {
@@ -319,38 +324,6 @@ void BetterInfoStats::offerMigration() {
 
             for(const auto& key : keysToRemove) {
                 m_practiceAttemptDict->removeObjectForKey(key);
-            }
-            keysToRemove.clear();
-
-            // migrate first played
-            for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(m_firstPlayedDict)) {
-                if(auto level = levelForKey(key)) {
-                    auto timestamp = BetterInfo::stoi(value->getCString());
-                    if(timestamp < level->m_firstPlayedUnix || level->m_firstPlayedUnix == 0) {
-                        level->m_firstPlayedUnix = timestamp;
-                        keysToRemove.push_back(key);
-                    }
-                }
-            }
-
-            for(const auto& key : keysToRemove) {
-                m_firstPlayedDict->removeObjectForKey(key);
-            }
-            keysToRemove.clear();
-
-            // migrate last played
-            for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(m_lastPlayedDict)) {
-                if(auto level = levelForKey(key)) {
-                    auto timestamp = BetterInfo::stoi(value->getCString());
-                    if(timestamp > level->m_lastExitedUnix) {
-                        level->m_lastExitedUnix = timestamp;
-                        keysToRemove.push_back(key);
-                    }
-                }
-            }
-
-            for(const auto& key : keysToRemove) {
-                m_lastPlayedDict->removeObjectForKey(key);
             }
             keysToRemove.clear();
 

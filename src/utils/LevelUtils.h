@@ -15,4 +15,9 @@ namespace LevelUtils {
     BI_DLL int levelDifficultyAsInt(GJGameLevel* level);
     BI_DLL int levelDemonDifficultyAsInt(GJGameLevel* level);
     BI_DLL bool levelHasCollectedCoins(GJGameLevel* level, bool skipCacheCall = false);
+
+    BI_DLL time_t vanillaCompletionTime(GJGameLevel* level);
+    BI_DLL int percentForSession(std::string_view session);
+    BI_DLL time_t timeForSession(std::string_view session);
+    BI_DLL time_t firstPlayed(GJGameLevel* level);
 }

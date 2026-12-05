@@ -43,7 +43,7 @@ public:
 	void establishListFolders();
 	void logCompletion(GJGameLevel* level, bool practice);
 	void logCompletion(GJGameLevel* level, bool practice, time_t timestamp);
-	time_t getCompletion(GJGameLevel* level, bool practice);
+	time_t getCompletion(GJGameLevel* level, bool practice, bool allowVanilla = true);
 	void logPlay(GJGameLevel* level);
 	time_t getPlay(GJGameLevel* level, bool last);
 	std::string keyForLevel(GJGameLevel* level);
