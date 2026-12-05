@@ -34,9 +34,7 @@ class BI_DLL $modify(MenuLayer) {
 
         // clean up cache.json v1 (not used anymore)
         async::spawn([] -> arc::Future<void> {;
-            if(auto err = asp::fs::remove(Mod::get()->getSaveDir() / "cache.json").err()) {
-                log::warn("Failed to delete cache.json: {}", err->message());
-            }
+            (void) asp::fs::remove(Mod::get()->getSaveDir() / "cache.json").err();
 
             co_return;
         });
