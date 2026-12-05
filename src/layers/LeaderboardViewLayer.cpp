@@ -238,12 +238,7 @@ void LeaderboardViewLayer::loadFriends(int stat, bool reload) {
             case 2: return score->m_demons;
             case 3: return score->m_userCoins;
             case 4: return score->m_creatorPoints;
-            case 5: {
-                if(auto time = typeinfo_cast<CCInteger*>(score->getUserObject("key_64"_spr))) {
-                    return - time->getValue();
-                }
-                return 0;
-            }
+            case 5: return score->m_friendTimestamp;
             default: return 0;
         }
     };

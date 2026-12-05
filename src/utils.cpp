@@ -1023,13 +1023,7 @@ void BetterInfo::clearSavedValueGroup(std::string_view group) {
 }
 
 std::pair<time_t, time_t> BetterInfo::getLevelDates(GJGameLevel* level) {
-    time_t created = 0, updated = 0;
-    if(auto val = typeinfo_cast<CCInteger*>(level->getUserObject("key_62"_spr))) {
-        created = val->getValue();
-    }
-    if(auto val = typeinfo_cast<CCInteger*>(level->getUserObject("key_63"_spr))) {
-        updated = val->getValue();
-    }
+    time_t created = level->m_uploadDateUnix, updated = level->m_updateDateUnix;
 
     if (created == 0 && updated == 0) {
         const auto& dates = BetterInfoCache::sharedState()->getLevelDates(level->m_levelID);
