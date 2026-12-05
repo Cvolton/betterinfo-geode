@@ -12,6 +12,7 @@ class BI_DLL LevelSearchViewLayer : public BIViewLayer, public LevelManagerDeleg
     Ref<GJSearchObject> m_gjSearchObj = nullptr;
     Ref<GJSearchObject> m_gjSearchObjOptimized = nullptr;
     Ref<GJSearchObject> m_gjSearchObjLoaded = nullptr;
+    Ref<CCArray> m_lastResult = nullptr;
     Ref<LevelBrowserLayer> m_levelBrowserLayer = nullptr;
     cocos2d::CCLabelBMFont* m_statusText = nullptr;
     std::deque<GJGameLevel*> m_unloadedLevels;

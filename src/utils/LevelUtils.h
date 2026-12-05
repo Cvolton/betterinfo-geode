@@ -20,4 +20,6 @@ namespace LevelUtils {
     BI_DLL int percentForSession(std::string_view session);
     BI_DLL time_t timeForSession(std::string_view session);
     BI_DLL time_t firstPlayed(GJGameLevel* level);
+
+    BI_DLL bool isSameArray(cocos2d::CCArray* a, cocos2d::CCArray* b);
 }
