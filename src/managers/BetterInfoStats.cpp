@@ -268,34 +268,26 @@ void BetterInfoStats::finishLoading() {
 }
 
 void BetterInfoStats::checkShouldMigrate() {
-    
-    /*data->setDictForKey("normalCompletions", m_normalDict);
-    data->setDictForKey("practiceCompletions", m_practiceDict);
-    data->setDictForKey("firstPlayed", m_firstPlayedDict);
-    data->setDictForKey("lastPlayed", m_lastPlayedDict);
-    data->setDictForKey("normalAttempt", m_normalAttemptDict);
-    data->setDictForKey("practiceAttempt", m_practiceAttemptDict);
-    data->setDictForKey("listFolderAssignments", m_listFolderAssignmentsDict);*/
-
     // frame delay so saves are established
     Loader::get()->queueInMainThread([this]() {
-        auto checkDict = [this](CCDictionary* dict) {
-            for(auto [key, value] : CCDictionaryExt<std::string, CCString*>(dict)) {
-                if(levelForKey(key)) {
-                    return true;
+        auto checkDict = [this](CCDictionary* dict, auto&& predicate) {
+            for (auto [key, value] : CCDictionaryExt<std::string, CCString*>(dict)) {
+                if (auto level = levelForKey(key)) {
+                    if (predicate(level, BetterInfo::stoi(value->getCString()))) {
+                        return true;
+                    }
                 }
             }
             return false;
         };
 
-        std::array dicts = {m_firstPlayedDict, m_lastPlayedDict, m_practiceAttemptDict};
-
-        for (auto dict : dicts) {
-            if (checkDict(dict)) {
-                m_canMigrate = true;
-                return;
-            }
-        }
+        m_canMigrate = checkDict(m_practiceAttemptDict, [](GJGameLevel*, int attempts) { 
+                return attempts > 0; 
+            }) || checkDict(m_firstPlayedDict, [](GJGameLevel* level, int timestamp) {
+                return timestamp < level->m_firstPlayedUnix || level->m_firstPlayedUnix == 0;
+            }) || checkDict(m_lastPlayedDict, [](GJGameLevel* level, int timestamp) {
+                return timestamp > level->m_lastExitedUnix; 
+            });
     });
 }
 
