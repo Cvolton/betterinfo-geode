@@ -547,7 +547,7 @@ float BetterInfo::timeForLevelString(const gd::string& levelString) {
     //log::info("Last portal ID: {}, Last X Position: {}", prevPortalId, prevPortalX);
     timeFull += (maxPos - prevPortalX) / travelForPortalId(prevPortalId);
     auto b = timeInMs() - a;
-    log::debug("Time for levelString: {}ms, decompress: {}ms, parse: {}ms, maxPos {}", b, c - a, timeInMs() - c, maxPos);
+    log::trace("Time for levelString: {}ms, decompress: {}ms, parse: {}ms, maxPos {}", b, c - a, timeInMs() - c, maxPos);
     return timeFull;
 }
 
