@@ -96,7 +96,7 @@ time_t LevelUtils::firstPlayed(GJGameLevel* level) {
     auto sessions = string::splitView(level->m_sessionLog, "|");
     if(sessions.empty()) return level->m_sessionStartUnix;
 
-    auto firstSession = sessions.front();
+    auto firstSession = sessions.back();
     auto ret = timeForSession(firstSession);
     if(ret <= 0) return level->m_sessionStartUnix;
     return ret;
