@@ -45,7 +45,7 @@ bool LevelUtils::levelHasCollectedCoins(GJGameLevel* level, bool skipCacheCall) 
         skipCacheCall ? 0 : BetterInfoCache::sharedState()->getLevel(level->m_levelID).m_coins;
 
     for(int i = 1; i <= coins; i++){
-        auto key = level->getCoinKey(i);
+        auto key = level->m_recallDailyID > 0 ? level->getCoinKey(i, level->m_recallDailyID) : level->getCoinKey(i);
         if(coinDict->objectForKey(key) == nullptr && coinDict2->objectForKey(key) == nullptr) return false;
     }
     return true;

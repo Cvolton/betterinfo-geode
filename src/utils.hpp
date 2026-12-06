@@ -44,6 +44,7 @@ namespace BetterInfo {
     BI_DLL bool isFalseTotal(GJSearchObject* searchObj);
     BI_DLL bool isStarUseless(GJSearchObject* searchObj);
     BI_DLL bool isAdvancedEnabled(GJSearchObject* searchObj);
+    BI_DLL bool isVaultType(GJSearchObject* searchObj);
 
     BI_DLL bool isSavedFiltered();
 

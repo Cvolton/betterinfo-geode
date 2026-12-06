@@ -6,9 +6,9 @@
 
 #include <fmt/format.h>
 
-ProfileSearchOptions* ProfileSearchOptions::create(LevelBrowserLayer* levelBrowserLayer, const std::string& prefix, BISearchObjectDelegate* searchObjDelegate){
+ProfileSearchOptions* ProfileSearchOptions::create(LevelBrowserLayer* levelBrowserLayer, const std::string& prefix, BISearchObjectDelegate* searchObjDelegate, bool isTimelyType) {
     auto ret = new ProfileSearchOptions();
-    if (ret && ret->init(levelBrowserLayer, prefix, searchObjDelegate)) {
+    if (ret && ret->init(levelBrowserLayer, prefix, searchObjDelegate, isTimelyType)) {
         //robert 1 :D
         ret->autorelease();
     } else {
@@ -126,7 +126,7 @@ void ProfileSearchOptions::onReset(cocos2d::CCObject* sender) {
     );
 }
 
-bool ProfileSearchOptions::init(LevelBrowserLayer* levelBrowserLayer, const std::string& prefix, BISearchObjectDelegate* searchObjDelegate){
+bool ProfileSearchOptions::init(LevelBrowserLayer* levelBrowserLayer, const std::string& prefix, BISearchObjectDelegate* searchObjDelegate, bool isTimelyType){
     if(!CvoltonAlertLayerStub::init({440.0f, 290.0f}, 1.f, 0x96)) return false;
 
     m_columns = 3;
@@ -137,7 +137,7 @@ bool ProfileSearchOptions::init(LevelBrowserLayer* levelBrowserLayer, const std:
     this->m_levelBrowserLayer = levelBrowserLayer;
     this->m_prefix = prefix;
     this->m_searchObjDelegate = searchObjDelegate;
-
+    this->m_isTimelyType = isTimelyType;
     Mod::get()->getSavedValue<int>(fmt::format("{}_{}", m_prefix, "gameversion_max"), INT_MAX);
 
     auto winSize = CCDirector::sharedDirector()->getWinSize();
@@ -366,10 +366,13 @@ void ProfileSearchOptions::drawTogglesTerciary(){
     createToggle("percentageorbs", "% Orbs", menu_selector(ProfileSearchOptions::onPercentageOrbs));
     createToggle("percentageleaderboard", "% Leaderboard", menu_selector(ProfileSearchOptions::onPercentageLeaderboard));
 
-    createToggle("completedcoins", "C. Coins"); 
-    createToggle("uncompletedcoins", "Uc. Coins");
+    createToggle("completedcoins", "Collected Coins"); 
+    createToggle("uncompletedcoins", "Uncollected Coins");
     if(m_prefix.empty()) createToggle("favorite", "Favorited");
     if(m_prefix.empty()) createToggle("folder", "Folder", menu_selector(ProfileSearchOptions::onFolder));
+
+    if(m_isTimelyType) createToggle("unlocked", "Unlocked");
+    if(m_isTimelyType) createToggle("locked", "Locked");
 }
 
 void ProfileSearchOptions::onSongDialogClosed(bool custom, int songID){
@@ -512,6 +515,9 @@ BISearchObject ProfileSearchOptions::getSearchObject() {
     searchObj.ncs = getOption("ncs");
     searchObj.str = m_searchStr;
 
+    searchObj.locked = getOption("locked");
+    searchObj.unlocked = getOption("unlocked");
+
     return searchObj;
 }
 
@@ -579,6 +585,8 @@ void ProfileSearchOptions::setSearchObject(const BISearchObject& searchObj) {
     setOption("favorite", searchObj.favorite);
     setFromRangeItem("starrange", searchObj.starRange);
     setFromRangeItem("gameversion", searchObj.gameVersion);
+    setOption("locked", searchObj.locked);
+    setOption("unlocked", searchObj.unlocked);
 
     setOption("ncs", searchObj.ncs);
     m_searchStr = searchObj.str;

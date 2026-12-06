@@ -201,6 +201,12 @@ bool BetterInfo::isAdvancedEnabled(GJSearchObject* searchObject) {
     || searchObject->m_searchType == SearchType::Friends;
 }
 
+bool BetterInfo::isVaultType(GJSearchObject* searchObject) {
+    return searchObject->m_searchType == SearchType::DailyVault
+    || searchObject->m_searchType == SearchType::WeeklyVault
+    || searchObject->m_searchType == SearchType::EventVault;
+}
+
 bool BetterInfo::isSavedFiltered() {
     for(unsigned int i = 0; i <= 5; i++){
         if(Mod::get()->getSavedValue<bool>(fmt::format("user_search_len_{:02}", i))) return true;
@@ -229,7 +235,8 @@ bool BetterInfo::isSavedFiltered() {
         "user_search_uncompletedleaderboard", "user_search_percentage", "user_search_percentageorbs",
         "user_search_percentageleaderboard", "user_search_starrange", "user_search_completedcoins",
         "user_search_uncompletedcoins", "user_search_legendary", "user_search_mythic",
-        "user_search_gameversion", "user_search_verifiedcoins", "user_search_unverifiedcoins"
+        "user_search_gameversion", "user_search_verifiedcoins", "user_search_unverifiedcoins",
+        "user_search_ncs", "user_search_locked", "user_search_unlocked"
     };
 
     for(auto option : options) {
@@ -387,8 +394,9 @@ bool BetterInfo::levelMatchesObject(GJGameLevel* level, const BISearchObject& se
 
 bool BetterInfo::levelProgressMatchesObject(GJGameLevel* level, const BISearchObject& searchObj) {
     if(!validateRangeItem(searchObj.idRange, level->m_levelID)) return false;
-
-    auto levelFromSaved = LevelUtils::getLevelFromSaved(level->m_levelID);
+    
+    auto GLM = GameLevelManager::sharedState();
+    auto levelFromSaved = level->m_recallDailyID > 0 ? GLM->getSavedDailyLevel(level->m_recallDailyID) : LevelUtils::getLevelFromSaved(level->m_levelID);
     if(searchObj.uncompleted && (levelFromSaved && levelFromSaved->m_normalPercent == 100)) return false;
     if(searchObj.uncompletedOrbs && (!levelFromSaved || levelFromSaved->m_orbCompletion == 100)) return false;
     if(searchObj.uncompletedLeaderboard && (!levelFromSaved || levelFromSaved->m_newNormalPercent2 == 100)) return false;
@@ -404,6 +412,11 @@ bool BetterInfo::levelProgressMatchesObject(GJGameLevel* level, const BISearchOb
     if(searchObj.downloaded && (!levelFromSaved || std::string(levelFromSaved->m_levelString).empty())) return false;
     if(searchObj.favorite && (!levelFromSaved || !levelFromSaved->m_levelFavorited)) return false;
     if(searchObj.folder > 0 && (!levelFromSaved || levelFromSaved->m_levelFolder != searchObj.folder)) return false;
+
+    auto GSM = GameStatsManager::sharedState();
+    bool recallLocked = level->m_recallDailyID > 0 && !GSM->hasCompletedDailyStars(level->m_recallDailyID) && !GSM->isDailyRecall(level->m_recallDailyID);
+    if(searchObj.locked && !recallLocked) return false;
+    if(searchObj.unlocked && recallLocked) return false;
 
     return true;
 }

@@ -98,7 +98,7 @@ std::string ServerUtils::getSearchObjectKey(GJSearchObject* searchObject) {
         searchObject->m_searchMode
     };
 
-    if(searchObject->m_searchType == SearchType::DailyVault || searchObject->m_searchType == SearchType::WeeklyVault || searchObject->m_searchType == SearchType::EventVault) {
+    if(BetterInfo::isVaultType(searchObject)) {
         intKeys[16] = GameLevelManager::sharedState()->getActiveDailyID(
             searchObject->m_searchType == SearchType::DailyVault ? GJTimedLevelType::Daily :
             searchObject->m_searchType == SearchType::WeeklyVault ? GJTimedLevelType::Weekly :
@@ -111,7 +111,7 @@ std::string ServerUtils::getSearchObjectKey(GJSearchObject* searchObject) {
     for(auto key : stringKeys) ret += (key + "_");
     for(auto key : intKeys) ret += (std::to_string(key) + "_");
 
-    if(searchObject->m_searchType == SearchType::DailyVault || searchObject->m_searchType == SearchType::WeeklyVault || searchObject->m_searchType == SearchType::EventVault) {
+    if(BetterInfo::isVaultType(searchObject)) {
         ret += std::to_string(GameLevelManager::sharedState()->getDailyID(
             searchObject->m_searchType == SearchType::DailyVault ? GJTimedLevelType::Daily :
             searchObject->m_searchType == SearchType::WeeklyVault ? GJTimedLevelType::Weekly :

@@ -54,4 +54,6 @@ struct BISearchObject {
         RangeItem starRange;
         RangeItem gameVersion = {false, 0, 22};
         bool ncs = false;
+        bool locked = false;
+        bool unlocked = false;
 };

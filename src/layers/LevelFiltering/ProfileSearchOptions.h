@@ -25,9 +25,10 @@ class BI_DLL ProfileSearchOptions : public CvoltonOptionsLayer, public SongDialo
     std::string m_prefix;
     bool m_optionsChanged = false;
     bool m_shouldBackOut = false;
+    bool m_isTimelyType = false;
     int m_page = 0;
 public:
-    static ProfileSearchOptions* create(LevelBrowserLayer* levelBrowserLayer = nullptr, const std::string& prefix = "", BISearchObjectDelegate* searchObjDelegate = nullptr);
+    static ProfileSearchOptions* create(LevelBrowserLayer* levelBrowserLayer = nullptr, const std::string& prefix = "", BISearchObjectDelegate* searchObjDelegate = nullptr, bool isTimelyType = false);
     void onClose(cocos2d::CCObject* sender);
     void onPrev(cocos2d::CCObject* sender);
     void onSong(cocos2d::CCObject* sender);
@@ -42,7 +43,7 @@ public:
     void onNext(cocos2d::CCObject* sender);
     void onSecondaryInfo(cocos2d::CCObject* sender);
     void onReset(cocos2d::CCObject* sender);
-    bool init(LevelBrowserLayer* levelBrowserLayer = nullptr, const std::string& prefix = "", BISearchObjectDelegate* searchObjDelegate = nullptr);
+    bool init(LevelBrowserLayer* levelBrowserLayer = nullptr, const std::string& prefix = "", BISearchObjectDelegate* searchObjDelegate = nullptr, bool isTimelyType = false);
     void reloadBrowser();
     void drawToggles();
     void drawTogglesPrimary();

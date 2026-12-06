@@ -312,7 +312,7 @@ void LevelSearchViewLayer::setTextStatus(bool finished) {
 }
 
 void LevelSearchViewLayer::onFilters(cocos2d::CCObject*) {
-    auto searchOptions = ProfileSearchOptions::create(nullptr, "", this);
+    auto searchOptions = ProfileSearchOptions::create(nullptr, "", this, BetterInfo::isVaultType(m_gjSearchObj));
     searchOptions->setSearchObject(m_searchObj);
     searchOptions->pleaseBackOutOnChange();
     searchOptions->m_scene = this;
