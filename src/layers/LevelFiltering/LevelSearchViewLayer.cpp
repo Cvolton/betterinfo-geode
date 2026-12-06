@@ -173,6 +173,7 @@ void LevelSearchViewLayer::startLoading(){
 
     if(!searchObj) return;
 
+    log::debug("cache lookup key: {}", searchObj->getKey());
     while(auto key = ServerUtils::getStoredOnlineLevels(searchObj->getKey())) {
         loadLevelsFinished(key, "");
         if(m_finished) return;

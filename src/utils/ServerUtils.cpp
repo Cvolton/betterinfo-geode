@@ -8,7 +8,7 @@ using namespace geode::prelude;
 
 static inline std::unordered_map<std::string, Ref<cocos2d::CCArray>> s_cache;
 static inline std::unordered_map<int, std::string> s_cachableTypes;
-static inline constexpr const char* s_cachableTypesUrl = "https://geometrydash.eu/mods/betterinfo/_api/getCache/";
+static inline constexpr const char* s_cachableTypesUrl = "https://geometrydash.eu/mods/betterinfo/_api/getCache";
 
 bool ServerUtils::isGDPS() {
     return getBaseURL() != "https://www.boomlings.com/database";
@@ -98,10 +98,26 @@ std::string ServerUtils::getSearchObjectKey(GJSearchObject* searchObject) {
         searchObject->m_searchMode
     };
 
+    if(searchObject->m_searchType == SearchType::DailyVault || searchObject->m_searchType == SearchType::WeeklyVault || searchObject->m_searchType == SearchType::EventVault) {
+        intKeys[16] = GameLevelManager::sharedState()->getActiveDailyID(
+            searchObject->m_searchType == SearchType::DailyVault ? GJTimedLevelType::Daily :
+            searchObject->m_searchType == SearchType::WeeklyVault ? GJTimedLevelType::Weekly :
+            GJTimedLevelType::Event
+        );
+    }
+
     std::string ret = std::to_string((int) searchObject->m_searchType) + "_";
 
     for(auto key : stringKeys) ret += (key + "_");
     for(auto key : intKeys) ret += (std::to_string(key) + "_");
+
+    if(searchObject->m_searchType == SearchType::DailyVault || searchObject->m_searchType == SearchType::WeeklyVault || searchObject->m_searchType == SearchType::EventVault) {
+        ret += std::to_string(GameLevelManager::sharedState()->getDailyID(
+            searchObject->m_searchType == SearchType::DailyVault ? GJTimedLevelType::Daily :
+            searchObject->m_searchType == SearchType::WeeklyVault ? GJTimedLevelType::Weekly :
+            GJTimedLevelType::Event
+        )) + "_";
+    }
 
     ret.pop_back();
     return ret;
@@ -255,7 +271,8 @@ void ServerUtils::getOnlineLevels(GJSearchObject* searchObject, std::function<vo
 
     postString += "&secret=Wmfd2893gb7";
 
-    if(ServerUtils::isCachableType((int) searchObject->m_searchType)) {
+    if(cacheLevels && ServerUtils::isCachableType((int) searchObject->m_searchType)) {
+        log::debug("getOnlineLevels lookup key: {}", ServerUtils::getSearchObjectKey(searchObject));
         ServerUtils::loadCachableType((int) searchObject->m_searchType, [searchObject, callback, cacheLevels](bool success) {
             s_cachableTypes.erase((int) searchObject->m_searchType);
             if(auto storedLevels = ServerUtils::getStoredOnlineLevels(ServerUtils::getSearchObjectKey(searchObject))) {
@@ -330,8 +347,8 @@ bool ServerUtils::showRateLimitError(int seconds) {
 }
 
 void ServerUtils::fetchCachableTypes() {
+    s_cachableTypes.clear();
     if(ServerUtils::isGDPS()) {
-        s_cachableTypes.clear();
         return;
     }
 
@@ -343,6 +360,7 @@ void ServerUtils::fetchCachableTypes() {
             auto json = response.json().unwrapOrDefault();
             for(auto& [key, value] : json) {
                 if(auto str = value["name"].asString()) {
+                    log::info("cachable type {}: {}", key, str.unwrap());
                     s_cachableTypes[BetterInfo::stoi(key)] = str.unwrap();
                 }
             }
@@ -351,6 +369,9 @@ void ServerUtils::fetchCachableTypes() {
 }
 
 bool ServerUtils::isCachableType(int typeID) {
+    if(ServerUtils::isGDPS()) {
+        return false;
+    }
     return s_cachableTypes.contains(typeID);
 }
 
@@ -368,7 +389,7 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
     async::spawn(
         getBaseRequest(true).get(fmt::format("{}/{}", s_cachableTypesUrl, s_cachableTypes[typeID])),
         [typeID, callback = std::move(callback)](web::WebResponse response) {
-            if(!response.ok()) return;
+            if(!response.ok()) return callback(false);
 
             auto json = response.json().unwrapOrDefault()["response_texts"];
             
@@ -377,9 +398,11 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
 
             for(auto text : json) {
                 auto key = ServerUtils::getSearchObjectKey(searchObject);
+                log::debug("cache store key: {}", key);
                 
                 ParsedResponse ret;
                 ret.m_response = std::make_unique<std::string>(text.asString().unwrapOrDefault());
+                ret.m_ok = true;
                 if(*ret.m_response == "-1") {
                     ret.m_ok = false;
                     ret.m_explicitError = true;
@@ -391,9 +414,9 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
                 }
 
                 ret.m_parts = std::move(responseParts);
-                ret.m_ok = true;
 
                 ServerUtils::processLevelResponse([](auto, bool, bool){}, ret, key);
+                searchObject->m_page++;
             }
 
             callback(true);
