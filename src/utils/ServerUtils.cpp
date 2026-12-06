@@ -7,6 +7,8 @@
 using namespace geode::prelude;
 
 static inline std::unordered_map<std::string, Ref<cocos2d::CCArray>> s_cache;
+static inline std::unordered_map<int, std::string> s_cachableTypes;
+static inline constexpr const char* s_cachableTypesUrl = "https://geometrydash.eu/mods/betterinfo/_api/getCache/";
 
 bool ServerUtils::isGDPS() {
     return getBaseURL() != "https://www.boomlings.com/database";
@@ -253,38 +255,35 @@ void ServerUtils::getOnlineLevels(GJSearchObject* searchObject, std::function<vo
 
     postString += "&secret=Wmfd2893gb7";
 
-    std::string key = getSearchObjectKey(searchObject);
-    async::spawn(
-        getBaseRequest(false).bodyString(postString).post(fmt::format("{}/getGJLevels21.php", getBaseURL())),
-        [callback, key, cacheLevels](web::WebResponse response) {
-            auto levels = std::make_shared<std::vector<Ref<GJGameLevel>>>();
-
-            auto parsed = parseResponse(response, 4);
-            if(!parsed) {
-                callback(levels, parsed.m_ok, parsed.m_explicitError);
-                return;
+    if(ServerUtils::isCachableType((int) searchObject->m_searchType)) {
+        ServerUtils::loadCachableType((int) searchObject->m_searchType, [searchObject, callback, cacheLevels](bool success) {
+            s_cachableTypes.erase((int) searchObject->m_searchType);
+            if(auto storedLevels = ServerUtils::getStoredOnlineLevels(ServerUtils::getSearchObjectKey(searchObject))) {
+                std::vector<Ref<GJGameLevel>> levels;
+                for(auto level : storedLevels->asExt<GJGameLevel*>()) {
+                    levels.push_back(level);
+                }
+                callback(std::make_shared<std::vector<Ref<GJGameLevel>>>(std::move(levels)), true, false);
+            } else {
+                ServerUtils::getOnlineLevels(searchObject, callback, cacheLevels);
             }
+        });
+        return;
+    } else {
+        std::string key = getSearchObjectKey(searchObject);
+        async::spawn(
+            getBaseRequest(false).bodyString(postString).post(fmt::format("{}/getGJLevels21.php", getBaseURL())),
+            [callback, key, cacheLevels](web::WebResponse response) {
+                auto parsed = parseResponse(response, 4);
+                if(!parsed) {
+                    callback(std::make_shared<std::vector<Ref<GJGameLevel>>>(), parsed.m_ok, parsed.m_explicitError);
+                    return;
+                }
 
-            std::string_view levelData = parsed.m_parts[0];
-            std::string_view userData = parsed.m_parts[1];
-            std::string_view songData = parsed.m_parts[2];
-            std::string_view pageData = parsed.m_parts[3];
-
-            MusicDownloadManager::sharedState()->createSongsInfo(std::string(songData.data(), songData.size()), "");
-            ServerUtils::storeUserNames(userData);
-
-            *levels = asp::iter::split(levelData, '|').map([](auto currentLevel) {
-                return GJGameLevel::create(BetterInfo::responseToDict(currentLevel), false);
-            }).collect<std::vector<Ref<GJGameLevel>>>();
-
-            CCArray* levelArray = cacheSearchResult(key, *levels, pageData);
-            GameLevelManager::sharedState()->saveFetchedLevels(levelArray);
-
-            callback(levels, true, false);
-
-            return;
-        }
-    );
+                ServerUtils::processLevelResponse(callback, parsed, key, cacheLevels);
+            }
+        );
+    }
 }
 
 CCArray* ServerUtils::getStoredOnlineLevels(const std::string& key) {
@@ -328,4 +327,97 @@ bool ServerUtils::showCFError(const std::string& data) {
 bool ServerUtils::showRateLimitError(int seconds) {
     BetterInfo::showUnimportantNotification(fmt::format(" Rate limited by RobTop's server\n Try again in {}", GameToolbox::getTimeString(seconds, false)), NotificationIcon::Warning, 5.f);
     return true;
+}
+
+void ServerUtils::fetchCachableTypes() {
+    if(ServerUtils::isGDPS()) {
+        s_cachableTypes.clear();
+        return;
+    }
+
+    async::spawn(
+        getBaseRequest(true).get(fmt::format("{}/index.json", s_cachableTypesUrl)),
+        [](web::WebResponse response) {
+            if(!response.ok()) return;
+
+            auto json = response.json().unwrapOrDefault();
+            for(auto& [key, value] : json) {
+                if(auto str = value["name"].asString()) {
+                    s_cachableTypes[BetterInfo::stoi(key)] = str.unwrap();
+                }
+            }
+        }
+    );
+}
+
+bool ServerUtils::isCachableType(int typeID) {
+    return s_cachableTypes.contains(typeID);
+}
+
+void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)> callback) {
+    if(ServerUtils::isGDPS()) {
+        callback(false);
+        return;
+    }
+
+    if(!s_cachableTypes.contains(typeID)) {
+        callback(false);
+        return;
+    }
+
+    async::spawn(
+        getBaseRequest(true).get(fmt::format("{}/{}", s_cachableTypesUrl, s_cachableTypes[typeID])),
+        [typeID, callback = std::move(callback)](web::WebResponse response) {
+            if(!response.ok()) return;
+
+            auto json = response.json().unwrapOrDefault()["response_texts"];
+            
+            auto searchObject = GJSearchObject::create((SearchType) typeID);
+            searchObject->m_page = 0;
+
+            for(auto text : json) {
+                auto key = ServerUtils::getSearchObjectKey(searchObject);
+                
+                ParsedResponse ret;
+                ret.m_response = std::make_unique<std::string>(text.asString().unwrapOrDefault());
+                if(*ret.m_response == "-1") {
+                    ret.m_ok = false;
+                    ret.m_explicitError = true;
+                }
+
+                auto responseParts = asp::iter::split(*ret.m_response, '#').collect();
+                if(responseParts.size() < 4) {
+                    ret.m_ok = false;
+                }
+
+                ret.m_parts = std::move(responseParts);
+                ret.m_ok = true;
+
+                ServerUtils::processLevelResponse([](auto, bool, bool){}, ret, key);
+            }
+
+            callback(true);
+        }
+    );
+}
+
+void ServerUtils::processLevelResponse(std::function<void(std::shared_ptr<std::vector<Ref<GJGameLevel>>>, bool success, bool explicitError)> callback, const ParsedResponse& parsed, const std::string& key, bool cacheLevels) {
+    auto levels = std::make_shared<std::vector<Ref<GJGameLevel>>>();
+
+    std::string_view levelData = parsed.m_parts[0];
+    std::string_view userData = parsed.m_parts[1];
+    std::string_view songData = parsed.m_parts[2];
+    std::string_view pageData = parsed.m_parts[3];
+
+    MusicDownloadManager::sharedState()->createSongsInfo(std::string(songData.data(), songData.size()), "");
+    ServerUtils::storeUserNames(userData);
+
+    *levels = asp::iter::split(levelData, '|').map([](auto currentLevel) {
+        return GJGameLevel::create(BetterInfo::responseToDict(currentLevel), false);
+    }).collect<std::vector<Ref<GJGameLevel>>>();
+
+    CCArray* levelArray = cacheSearchResult(key, *levels, pageData);
+    GameLevelManager::sharedState()->saveFetchedLevels(levelArray);
+
+    callback(levels, true, false);
 }

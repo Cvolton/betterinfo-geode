@@ -31,4 +31,8 @@ namespace ServerUtils {
     BI_DLL void resetCache();
     BI_DLL bool showCFError(const std::string& data);
     BI_DLL bool showRateLimitError(int seconds);
+    BI_DLL void fetchCachableTypes();
+    BI_DLL bool isCachableType(int typeID);
+    BI_DLL void loadCachableType(int typeID, std::function<void(bool success)> callback);
+    BI_DLL void processLevelResponse(std::function<void(std::shared_ptr<std::vector<Ref<GJGameLevel>>>, bool success, bool explicitError)> callback, const ParsedResponse& parsed, const std::string& key, bool cacheLevels = true);
 }
