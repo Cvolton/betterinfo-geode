@@ -5,99 +5,15 @@
 #include "../managers/BetterInfoOnline.h"
 #include "../layers/LeaderboardViewLayer.h"
 #include "../layers/CreatorInfoPopup.h"
+#include "../layers/ProfileInfoPopup.h"
 #include "../ui/CopyableLabel.h"
 
 using namespace geode::prelude;
-
-namespace StaticStringHelper {
-    std::string getFriendRequestType(int type){
-        switch(type){
-            case 0: return "Enabled";
-            case 1: return "Disabled";
-            default: return "Unknown";
-        }
-    }
-
-    std::string getMessageType(int type){
-        switch(type){
-            case 0: return "Enabled";
-            case 1: return "Friends Only";
-            case 2: return "Disabled";
-            default: return "Unknown";
-        }
-    }
-
-    std::string getIconType(int type){
-        switch(type){
-            case 0: return "Cube";
-            case 1: return "Ship";
-            case 2: return "Ball";
-            case 3: return "UFO";
-            case 4: return "Wave";
-            case 5: return "Robot";
-            case 6: return "Spider";
-            case 7: return "Swingcopter";
-            default: return "None";
-        }
-    }
-};
 
 class BI_DLL $modify(BIProfilePage, ProfilePage) {
     /*
      * Callbacks
      */
-
-    void onProfilePageInfo(CCObject* sender){
-        auto score = this->m_score;
-        auto GM = GameManager::sharedState();
-
-        CCMenuItemSpriteExtra* userButton = nullptr;
-        CCMenuItemSpriteExtra* accountButton = nullptr;
-        CCMenuItemSpriteExtra* bootupsButton = nullptr;
-
-        std::ostringstream contentStream;
-        //AlertLayerTweaks users don't deserve rights
-        if(score->m_userID == GM->m_playerUserID && !Loader::get()->isModLoaded("raydeeux.alertlayertweaks")) {
-            contentStream << "\n\n\n";
-
-            userButton = CopyableLabel::create("cy", "User ID", std::to_string(score->m_userID));
-            userButton->setPosition({-2, 175 + 40});
-            userButton->setID("user-id-button"_spr);
-
-            accountButton = CopyableLabel::create("cr", "Account ID", std::to_string(score->m_accountID));
-            accountButton->setPosition({-2, 155 + 40});
-            accountButton->setID("account-id-button"_spr);
-        }
-
-        contentStream << "<cg>Friend Requests:</c> " << StaticStringHelper::getFriendRequestType(score->m_friendStatus)
-            << "\n<cl>Private Messages:</c> " << StaticStringHelper::getMessageType(score->m_messageState)
-            << "\n<cp>Comment History:</c> " << StaticStringHelper::getMessageType(score->m_commentHistoryStatus);
-
-        if(auto k62 = typeinfo_cast<CCInteger*>(score->getUserObject("key_62"_spr))) {
-            contentStream << "\n<cy>Mystery 2.209 feature (62):</c> " << StaticStringHelper::getMessageType(k62->getValue());
-        }
-        if(auto k63 = typeinfo_cast<CCInteger*>(score->getUserObject("key_63"_spr))) {
-            contentStream << "\n<cy>Mystery 2.209 feature (63):</c> " << StaticStringHelper::getMessageType(k63->getValue());
-        }
-
-        contentStream << "\n";
-        if(score->m_userID == GM->m_playerUserID && !Loader::get()->isModLoaded("raydeeux.alertlayertweaks")) {
-            contentStream << "\n\n";
-
-            bootupsButton = CopyableLabel::create("co", "Bootups", std::to_string(GM->m_bootups));
-            bootupsButton->setPosition({0, 35});
-            bootupsButton->setID("bootups-button"_spr);
-        }
-
-        //if(score->m_userID == cvoltonID) contentStream << "\n\nThis user is epic!";
-
-        auto alert = FLAlertLayer::create("User Info", contentStream.str(), "OK");
-        if(userButton) alert->m_buttonMenu->addChild(userButton);
-        if(accountButton) alert->m_buttonMenu->addChild(accountButton);
-        if(bootupsButton) alert->m_buttonMenu->addChild(bootupsButton);
-        alert->show();
-    }
-
     void onProfilePageLeaderboard(CCObject* sender){
         auto score = this->m_score;
 
@@ -121,6 +37,9 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
     /*
      * Hooks
      */
+    void onInfo(CCObject* sender) {
+        ProfileInfoPopup::create(this->m_score)->show();
+    }
 
     void loadPageFromUserInfo(GJUserScore* a2){
         GameLevelManager::sharedState()->storeUserName(a2->m_userID, a2->m_accountID, a2->m_userName);
@@ -129,21 +48,6 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
 
         auto GM = GameManager::sharedState();
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-
-        if(auto leftMenu = m_mainLayer->getChildByID("left-menu")) {
-            auto infoSprite = CCSprite::createWithSpriteFrameName("GJ_infoBtn_001.png");
-            infoSprite->setScale(0.63f);
-            auto infoButton = CCMenuItemSpriteExtra::create(
-                infoSprite,
-                this,
-                menu_selector(BIProfilePage::onProfilePageInfo)
-            );
-            infoButton->setID("info-button"_spr);
-            leftMenu->addChild(infoButton);
-            this->m_buttons->addObject(infoButton);
-
-            leftMenu->updateLayout();
-        }
 
         if(auto playerStats = m_mainLayer->getChildByID("stats-menu")) {
             if(auto creatorIcon = playerStats->getChildByID("creator-points-icon")) {
