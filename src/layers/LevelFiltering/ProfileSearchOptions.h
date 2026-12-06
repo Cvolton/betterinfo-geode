@@ -13,6 +13,7 @@ using namespace geode::prelude;
 class BI_DLL ProfileSearchOptions : public CvoltonOptionsLayer, public SongDialogCloseDelegate, public IDRangeDelegate, public SetIDPopupDelegate {
     std::unordered_map<std::string, bool> m_options;
     std::unordered_map<std::string, int> m_optionInts;
+    std::string m_searchStr;
     Ref<LevelBrowserLayer> m_levelBrowserLayer = nullptr;
     CCMenuItemSpriteExtra* m_prevBtn = nullptr;
     CCMenuItemSpriteExtra* m_nextBtn = nullptr;

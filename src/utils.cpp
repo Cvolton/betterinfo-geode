@@ -341,7 +341,7 @@ bool BetterInfo::levelMatchesObject(GJGameLevel* level, const BISearchObject& se
         && searchObj.demonDifficulty.find(LevelUtils::levelDemonDifficultyAsInt(level)) == searchObj.demonDifficulty.end()
         ) return false;
 
-        std::string query = searchObj.str;
+    std::string query = searchObj.str;
     std::string name = level->m_levelName;
     strToLower(query);
     strToLower(name);

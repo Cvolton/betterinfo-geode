@@ -278,6 +278,21 @@ void ProfileSearchOptions::drawTogglesPrimary(){
     }
     createButtonToggle("diff_auto", CCSprite::createWithSpriteFrameName("difficulty_auto_btn_001.png"), 187, -70, .9f);
 
+    if(m_prefix.empty()) {
+        auto textInput = TextInput::create(365.f, "Name contains...");
+        textInput->setPosition({0, 96});
+        textInput->setString(m_searchStr);
+        textInput->setCallback([this] (const std::string& text) {
+            m_searchStr = text;
+            this->optionChanged();
+        });
+        m_buttonMenu->addChild(textInput);
+        m_toggles.push_back(textInput);
+    
+        // workaround for textinput positioning
+        m_toggleCount = 3;
+    }
+
     //40 -60, 170 -60, 300 -60, 40 -110
     createToggle("featured", "Featured");
     createToggle("epic", "Epic");
@@ -285,9 +300,6 @@ void ProfileSearchOptions::drawTogglesPrimary(){
     createToggle("mythic", "Mythic");
     createToggle("original", "Original");
     createToggle("song", "Song", menu_selector(ProfileSearchOptions::onSong));
-    createToggle("nofeatured", "Not Featured");
-    createToggle("noepic", "Not Epic");
-    createToggle("nostar", "No Star");
     createToggle("coins", "Has Coins", menu_selector(ProfileSearchOptions::onCoins));
     createToggle("nocoins", "No Coins");
     createToggle("verifiedcoins", "Verified Coins");
@@ -319,6 +331,9 @@ void ProfileSearchOptions::drawTogglesSecondary(){
     infoBtn->setID("info-button"_spr);
     m_toggles.push_back(infoBtn);
 
+    createToggle("nofeatured", "Not Featured");
+    createToggle("noepic", "Not Epic");
+    createToggle("nostar", "No Star");
     createToggle("copied", "Copied");
     createToggle("downloaded", "Downloaded");
     createToggle("starrange", "Star Range", menu_selector(ProfileSearchOptions::onStarRange));
@@ -495,6 +510,7 @@ BISearchObject ProfileSearchOptions::getSearchObject() {
     setToRangeItem(searchObj.gameVersion, "gameversion");
 
     searchObj.ncs = getOption("ncs");
+    searchObj.str = m_searchStr;
 
     return searchObj;
 }
@@ -565,6 +581,7 @@ void ProfileSearchOptions::setSearchObject(const BISearchObject& searchObj) {
     setFromRangeItem("gameversion", searchObj.gameVersion);
 
     setOption("ncs", searchObj.ncs);
+    m_searchStr = searchObj.str;
 
     destroyToggles();
     drawToggles();
