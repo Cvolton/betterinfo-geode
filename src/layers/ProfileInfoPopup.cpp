@@ -6,6 +6,7 @@ namespace StaticStringHelper {
         switch(type){
             case 0: return "Enabled";
             case 1: return "Disabled";
+            case 2: return "Messages";
             default: return "Unknown";
         }
     }
@@ -13,7 +14,7 @@ namespace StaticStringHelper {
     std::string getMessageType(int type){
         switch(type){
             case 0: return "Enabled";
-            case 1: return "Friends Only";
+            case 1: return "Friends";
             case 2: return "Disabled";
             default: return "Unknown";
         }
@@ -86,6 +87,7 @@ bool ProfileInfoPopup::init(GJUserScore* score) {
     rightMenu->addChild(createInfoRow("", ""));
     rightMenu->addChild(createInfoRow("<cg>Friend Req.:</c>", StaticStringHelper::getFriendRequestType(score->m_friendStatus)));
     rightMenu->addChild(createInfoRow("<cl>Messages:</c>", StaticStringHelper::getMessageType(score->m_messageState)));
+    rightMenu->addChild(createInfoRow("<cl>Group Invites:</c>", StaticStringHelper::getMessageType(score->m_groupStatus)));
     rightMenu->addChild(createInfoRow("<cp>Comment History:</c>", StaticStringHelper::getMessageType(score->m_commentHistoryStatus)));
     rightMenu->addChild(createInfoRow("", ""));
     if(score->m_userID == GM->m_playerUserID) {
