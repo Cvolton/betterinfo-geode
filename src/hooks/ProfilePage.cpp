@@ -11,6 +11,10 @@
 using namespace geode::prelude;
 
 class BI_DLL $modify(BIProfilePage, ProfilePage) {
+    static void onModify(auto& self) {
+        (void) self.setHookPriority("LevelInfoLayer::onInfo", Priority::Replace);
+    }
+
     /*
      * Callbacks
      */
