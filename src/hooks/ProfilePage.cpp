@@ -62,11 +62,11 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
             contentStream << "\n\n\n";
 
             userButton = CopyableLabel::create("cy", "User ID", std::to_string(score->m_userID));
-            userButton->setPosition({-2, 175 + 40});
+            userButton->setPosition({-2, 175 + 20});
             userButton->setID("user-id-button"_spr);
 
             accountButton = CopyableLabel::create("cr", "Account ID", std::to_string(score->m_accountID));
-            accountButton->setPosition({-2, 155 + 40});
+            accountButton->setPosition({-2, 155 + 20});
             accountButton->setID("account-id-button"_spr);
         }
 
