@@ -693,7 +693,6 @@ void BetterInfo::loadImportantNotices(Ref<CCLayer> layer) {
     hasBeenCalled = true;
 
     if(Mod::get()->getSettingValue<bool>("disable-gdeu")) return;
-    ServerUtils::fetchCachableTypes();
 
     auto url = fmt::format("https://geometrydash.eu/mods/betterinfo/_api/importantNotices/?platform={}&version={}&loader={}&wine={}&os={}&amazon={}&notAlpha7=1", GEODE_PLATFORM_NAME, Mod::get()->getVersion().toVString(true), Loader::get()->getVersion().toVString(true), getWineVersion(), getOSVersion(), (Loader::get()->isPatchless()) ? "1" : "0");
     async::spawn(
