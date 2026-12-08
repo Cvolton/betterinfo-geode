@@ -23,7 +23,10 @@
     "early-load": true,
     "dependencies": {
         "geode.node-ids": "v1.23.0",
-        "cvolton.misc_bugfixes": "v1.10.0",
+        "cvolton.misc_bugfixes": {
+            "version": "v1.10.0",
+            "required": false
+        },
         "cvolton.level-id-api": "v2.1.0",
         "eclipse.eclipse-menu": {
             "version": "v1.10.0",
@@ -95,6 +98,22 @@
             "description": "Whether saved level filters should be reset when the game is restarted",
             "type": "bool",
             "default": true
+        },
+        "privacy-title": {
+            "type": "title",
+            "name": "Privacy"
+        },
+        "disable-gdeu": {
+            "name": "Disable network requests to our server",
+            "description": "Disables the network requests to our server. This disables the Claimable Lists check and speed enhancements for Filtered Search. Privacy policy for this server can be found at https://geometrydash.eu/mods/betterinfo/privacy/",
+            "type": "bool",
+            "default": false
+        },
+        "disable-gdhistory": {
+            "name": "Disable GDHistory integration",
+            "description": "Disables the integration with the GDHistory project. This will prevent the mod from fetching and displaying historical data like green usernames. Privacy policy for this server can be found at https://history.geometrydash.eu/privacy/",
+            "type": "bool",
+            "default": false
         }
     },
     "resources": {

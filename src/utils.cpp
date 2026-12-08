@@ -700,9 +700,18 @@ std::string BetterInfo::getOSVersion() {
 }
 
 void BetterInfo::loadImportantNotices(Ref<CCLayer> layer) {
+    if(Mod::get()->getSavedValue("first-run", true)) {
+        Mod::get()->setSavedValue("first-run", false);
+        log::info("First run of BetterInfo detected, delaying important notices");
+        return;
+    }
+
     static bool hasBeenCalled = false;
     if(hasBeenCalled) return;
     hasBeenCalled = true;
+
+    if(Mod::get()->getSettingValue<bool>("disable-gdeu")) return;
+    ServerUtils::fetchCachableTypes();
 
     auto url = fmt::format("https://geometrydash.eu/mods/betterinfo/_api/importantNotices/?platform={}&version={}&loader={}&wine={}&os={}&amazon={}&notAlpha7=1", GEODE_PLATFORM_NAME, Mod::get()->getVersion().toVString(true), Loader::get()->getVersion().toVString(true), getWineVersion(), getOSVersion(), (Loader::get()->isPatchless()) ? "1" : "0");
     async::spawn(

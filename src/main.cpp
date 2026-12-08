@@ -30,7 +30,6 @@ class BI_DLL $modify(MenuLayer) {
             finishLoadingManagers();
 
             BetterInfo::loadImportantNotices(this);
-            ServerUtils::fetchCachableTypes();
         }
 
         // clean up cache.json v1 (not used anymore)

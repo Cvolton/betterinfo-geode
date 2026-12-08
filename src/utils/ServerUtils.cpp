@@ -348,7 +348,7 @@ bool ServerUtils::showRateLimitError(int seconds) {
 
 void ServerUtils::fetchCachableTypes() {
     s_cachableTypes.clear();
-    if(ServerUtils::isGDPS()) {
+    if(ServerUtils::isGDPS() || Mod::get()->getSettingValue<bool>("disable-gdeu")) {
         return;
     }
 
@@ -369,14 +369,14 @@ void ServerUtils::fetchCachableTypes() {
 }
 
 bool ServerUtils::isCachableType(int typeID) {
-    if(ServerUtils::isGDPS()) {
+    if(ServerUtils::isGDPS() || Mod::get()->getSettingValue<bool>("disable-gdeu")) {
         return false;
     }
     return s_cachableTypes.contains(typeID);
 }
 
 void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)> callback) {
-    if(ServerUtils::isGDPS()) {
+    if(ServerUtils::isGDPS() || Mod::get()->getSettingValue<bool>("disable-gdeu")) {
         callback(false);
         return;
     }

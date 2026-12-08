@@ -94,6 +94,8 @@ class BI_DLL $modify(BICreatorLayer, CreatorLayer) {
         //showQuestExclamationMark();
         this->checkListsExclamation();
 
+        BetterInfo::loadImportantNotices(this);
+
         return true;
     }
 
