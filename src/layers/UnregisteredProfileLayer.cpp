@@ -95,7 +95,7 @@ bool UnregisteredProfileLayer::init(GJUserScore* score, CCNode* invoker){
     icon->setID("simpleplayer"_spr);
     m_buttonMenu->addChild(icon);
 
-    if(!GM->getGameVariable(GameVar::OnlyAllowFeatured)) {
+    if(!GM->onlyCuratedLevels()) {
 
         auto myLevelsBtn = createButton(
             "accountBtn_myLevels_001.png",
@@ -113,7 +113,7 @@ bool UnregisteredProfileLayer::init(GJUserScore* score, CCNode* invoker){
 
     }
 
-    if(!GM->getGameVariable(GameVar::DisableComments)) {
+    if(!GM->commentsRestricted()) {
 
         auto commentBtn = createButton(
             "GJ_chatBtn_001.png",

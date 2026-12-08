@@ -84,7 +84,7 @@ bool CustomCreatorLayer::init() {
     scoreBtn->setID("score-button"_spr);
 
     auto GM = GameManager::sharedState();
-    if(!GM->getGameVariable(GameVar::OnlyAllowFeatured)) {
+    if(!GM->onlyCuratedLevels()) {
 
         auto searchIDBtn = CCMenuItemSpriteExtra::create(
             BetterInfo::createBISprite("BI_searchID_001.png"),

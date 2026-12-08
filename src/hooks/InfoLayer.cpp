@@ -88,7 +88,7 @@ class BI_DLL $modify(BIInfoLayer, InfoLayer) {
             buttonButton->setPosition({195,34});
             buttonButton->setID("comment-page-btn"_spr);
 
-            if(!GM->getGameVariable(GameVar::DisableComments)) {
+            if(!this->parentalCommentsDisabled()) {
                 menu->addChild(buttonButton);
                 menu->updateLayout();
             }
@@ -97,7 +97,7 @@ class BI_DLL $modify(BIInfoLayer, InfoLayer) {
         if(level == nullptr && list == nullptr) return true;
         //end of profile stuff
 
-        if(!GM->getGameVariable(GameVar::DisableComments)) {
+        if(!this->parentalCommentsDisabled()) {
             auto scheduleOffSprite = CCSprite::createWithSpriteFrameName("GJ_playEditorBtn_001.png");
             scheduleOffSprite->setScale(.625f);
             auto scheduleOnSprite = CCSprite::createWithSpriteFrameName("GJ_stopEditorBtn_001.png");
@@ -121,7 +121,7 @@ class BI_DLL $modify(BIInfoLayer, InfoLayer) {
         //end of list stuff
 
         if(auto menu = m_mainLayer->getChildByID("refresh-menu")) {
-            if(!GM->getGameVariable(GameVar::OnlyAllowFeatured)) {
+            if(!GM->onlyCuratedLevels()) {
                 auto searchSprite = CCSprite::createWithSpriteFrameName("gj_findBtn_001.png");
                 searchSprite->setScale(0.8f);
                 auto searchButton = CCMenuItemSpriteExtra::create(
