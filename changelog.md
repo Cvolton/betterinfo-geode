@@ -1,4 +1,10 @@
 # Changelog
+## <cg>v4.4.12</c> (2026-12-09)
+* Last release for GD 2.2084
+* <cg>Fixed</c> <cr>infinite loading</c> and a possible <cr>crash</c> in <co>Filtered Search</c>
+* <cg>Fixed</c> <cl>Mystery 2.209 Values</c> (they are no longer mystery)
+* Other bugfixes & improvements
+
 ## <cg>v4.4.11</c> (2026-10-06)
 * Fixed multiple potential crashes, almost none of which I've seen actually happen to anyone
 
