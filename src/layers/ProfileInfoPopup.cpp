@@ -67,8 +67,12 @@ bool ProfileInfoPopup::init(GJUserScore* score) {
     leftMenu->addChild(createInfoRow("<co>Secret Coins:</c>", GameToolbox::pointsToString(m_score->m_secretCoins)));
     leftMenu->addChild(createInfoRow("<cc>User Coins:</c>", GameToolbox::pointsToString(m_score->m_userCoins)));
     leftMenu->addChild(createInfoRow("<cr>Demons:</c>", GameToolbox::pointsToString(m_score->m_demons)));
-    leftMenu->addChild(createInfoRow("<cg>Creator Points:</c>", GameToolbox::pointsToString(m_score->m_creatorPoints)));
-    leftMenu->addChild(createInfoRow("<cl>Discord:</c>", m_score->m_discordUsername));
+    if(m_score->m_creatorPoints > 0) {
+        leftMenu->addChild(createInfoRow("<cg>Creator Points:</c>", GameToolbox::pointsToString(m_score->m_creatorPoints)));
+    }
+    if(!m_score->m_discordUsername.empty()) {
+        leftMenu->addChild(createInfoRow("<cl>Discord:</c>", m_score->m_discordUsername));
+    }
     leftMenu->updateLayout();
     leftMenu->setScale(.95f);
 
