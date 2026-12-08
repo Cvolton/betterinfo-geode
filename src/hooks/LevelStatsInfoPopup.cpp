@@ -1,5 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelStatsInfoPopup.hpp>
+#include <asp/iter.hpp>
+#include <ranges>
 #include "../managers/BetterInfoStats.h"
 #include "../utils.hpp"
 
@@ -46,13 +48,61 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
                 TimeUtils::workingTime(m_level->m_attemptTime)
             );
 
-            if(!m_level->m_personalBests.empty()) ret += fmt::format("\n\n<co>Progress</c>: {}", LevelStatsInfoPopup::decodeProgress(m_level->m_personalBests));
+            if(!m_level->m_personalBests.empty()) ret += fmt::format("\n\n<co>Progress</c>: {}", this->biDecodeProgress(m_level->m_personalBests));
         }
 
         return ret;
     }
 
     std::string buildInfoText() {
-        return "deez nuts";
+        auto stats = BetterInfoStats::sharedState();
+
+        std::string ret;
+        if(m_level->m_levelType == GJLevelType::Editor) {
+            ret += fmt::format("<cp>Objects</c>: {}\n<cr>In Editor</c>: {}\n",
+                m_level->m_objectCount,
+                TimeUtils::workingTime(m_level->m_workingTime)
+            );
+            if(m_level->m_workingTime2) ret += fmt::format("<cr>Editor (C)</c>: {}\n\n", TimeUtils::workingTime(m_level->m_workingTime2));
+        } else {
+            ret += fmt::format("<cg>Game Version</c>: {}\n<cl>Objects</c>: {}\n<cy>Uploaded</c>: {}\n<cy>Updated</c>: {}\n\n",
+                LevelMetadata::getGameVersionName(m_level->m_gameVersion),
+                m_level->m_objectCount,
+                TimeUtils::timeToString(m_level->m_uploadDateUnix),
+                TimeUtils::timeToString(m_level->m_updateDateUnix)
+            );
+        }
+
+        if(stats->getPlay(m_level, false) != 0) ret += fmt::format("<cg>First played</c>: {}", TimeUtils::timeToString(stats->getPlay(m_level, false)));
+        if(stats->getPlay(m_level, true) != 0) ret += fmt::format("\n<cl>Last played</c>: {}", TimeUtils::timeToString(stats->getPlay(m_level, true)));
+        if(stats->getCompletion(m_level, false) > 0) ret += fmt::format("\n<cp>Completed</c>: {}", TimeUtils::timeToString(stats->getCompletion(m_level, false)));
+        if(stats->getCompletion(m_level, true) > 0) ret += fmt::format("\n<co>Completed (practice)</c>: {}", TimeUtils::timeToString(stats->getCompletion(m_level, true)));
+        //secondStream << "<co>Common fail:</c> " << commonFail.first << "% (" << commonFail.second << "x)\n";
+
+        return ret;
+    }
+
+    // not a hook because m_level is invalid in the real func
+    std::string biDecodeProgress(std::string const& personalBests) {
+        int percentage = m_level->m_normalPercent;
+        auto progresses = asp::iter::split(personalBests, ",").map([](std::string_view currentBest) {
+            return BetterInfo::stoi(currentBest);
+        }).collect<std::vector<int>>();
+
+        bool uncompleted = false;
+        bool bugged = false;
+        std::string printable;
+        for(auto progress : std::views::reverse(progresses)){
+            printable = std::to_string(percentage) + "% " + printable;
+            percentage -= progress;
+            if(progress < 0) bugged = true;
+            if(percentage < 0 && !bugged) {
+                uncompleted = true;
+                printable += "\n<cl>(level uncompleter was likely used)</c>";
+                break;
+            }
+        }
+
+        return printable;
     }
 };
