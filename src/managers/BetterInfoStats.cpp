@@ -2,7 +2,7 @@
 #include "../utils.hpp"
 
 #include <fmt/format.h>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include "../integrations/EditorIDs.hpp"
 
 bool BetterInfoStats::init(){
     bool init = CCNode::init();

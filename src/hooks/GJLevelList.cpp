@@ -3,8 +3,6 @@
 
 #include "../utils.hpp"
 
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
-
 using namespace geode::prelude;
 
 class BI_DLL $modify(BIGJLevelList, GJLevelList) {
