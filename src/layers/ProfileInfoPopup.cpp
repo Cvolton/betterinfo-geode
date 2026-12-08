@@ -111,7 +111,7 @@ bool ProfileInfoPopup::init(GJUserScore* score) {
     title->setScale(.9f);
     m_mainLayer->addChildAtPosition(title, Anchor::Top, {0, -27});
 
-    auto hint = Label::create("Click any value to copy it...", "chatFont.fnt");
+    auto hint = Label::create(GEODE_DESKTOP("Click") GEODE_MOBILE("Tap") " any value to copy it...", "chatFont.fnt");
     hint->setScale(.6f);
     hint->setOpacity(150);
     m_mainLayer->addChildAtPosition(hint, Anchor::Top, {0, -43});
