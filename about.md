@@ -26,3 +26,12 @@ There's a lot more than this nowadays, I need to rewrite the feature list
 
 ## Special note
 Misc Bugfixes mod is highly recommended to be enabled while using this mod, keep in mind that while that mod is not absolutely required for BetterInfo to work, additional crashes may occur.
+
+<mod:cvolton.misc_bugfixes>
+
+## Privacy
+This mod requests additional information from geometrydash.eu on every launch (except for the very first one, where it is delayed). During this, your IP address and basic version and platform information are transmitted. Nothing that identifies your Geometry Dash account is sent. This is used to facilitate the Claimable Lists check, faster Filtered Search and display notices on launch. See the [privacy policy](https://geometrydash.eu/mods/miscbugfixes/privacy/) for more information.
+
+Additionally, the mod also looks up missing usernames and exact level dates using the GDHistory project, which has its own [privacy policy](https://history.geometrydash.eu/privacy/).
+
+You can disable these features in the mod settings.

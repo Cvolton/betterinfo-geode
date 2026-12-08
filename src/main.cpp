@@ -23,12 +23,12 @@ class BI_DLL $modify(MenuLayer) {
     bool init() {
         if(!MenuLayer::init()) return false;
 
-        BetterInfo::loadImportantNotices(this);
-
         static bool managersLoaded = false;
         if(!managersLoaded) {
             managersLoaded = true;
             finishLoadingManagers();
+
+            BetterInfo::loadImportantNotices(this);
         }
 
         // clean up cache.json v1 (not used anymore)

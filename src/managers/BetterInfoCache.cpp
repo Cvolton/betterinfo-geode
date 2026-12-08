@@ -392,7 +392,7 @@ const BetterInfoCache::CachedLevel& BetterInfoCache::getLevel(int levelID) {
  * Level Date Caching
  */
 void BetterInfoCache::fetchLevelDate(int levelID, geode::Function<void(time_t)> callback) {
-    if(ServerUtils::isGDPS()) return;
+    if(ServerUtils::isGDPS() || Mod::get()->getSettingValue<bool>("disable-gdhistory")) return;
     if(m_levelDateCache.contains(levelID)) {
         callback(m_levelDateCache[levelID]);
         return;
@@ -417,7 +417,7 @@ void BetterInfoCache::fetchLevelDate(int levelID, geode::Function<void(time_t)> 
  * Username Caching
  */
 void BetterInfoCache::fetchUsername(int userID, geode::Function<void(std::string)> callback) {
-    if(ServerUtils::isGDPS() || userID == 0) return;
+    if(ServerUtils::isGDPS() || userID == 0 || Mod::get()->getSettingValue<bool>("disable-gdhistory")) return;
     if(m_usernameCache.contains(userID)) {
         callback(m_usernameCache[userID]);
         return;
