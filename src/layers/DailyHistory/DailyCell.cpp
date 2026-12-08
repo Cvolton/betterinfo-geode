@@ -301,7 +301,7 @@ void DailyCell::onLeaderboards(CCObject* sender){
 }
 
 void DailyCell::onInfo(CCObject* sender){
-    LevelProgressDialog::show(m_level);
+    LevelStatsInfoPopup::create(m_level)->show();
 }
 
 int DailyCell::getTotalDiamonds(){

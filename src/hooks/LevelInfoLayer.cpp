@@ -66,10 +66,4 @@ class BI_DLL $modify(LevelInfoLayer) {
 
         LevelInfoLayer::onViewProfile(sender);
     }
-
-    void onLevelInfo(CCObject* sender) {
-        static_assert(&LevelInfoLayer::onLevelInfo, "Hook not implemented");
-
-        LevelProgressDialog::show(this->m_level);
-    }
 };

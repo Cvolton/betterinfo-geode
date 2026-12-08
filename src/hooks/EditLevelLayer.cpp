@@ -56,10 +56,4 @@ class BI_DLL $modify(BIEditLevelLayer, EditLevelLayer) {
 
         return true;
     }
-
-    void onLevelInfo(CCObject* sender) {
-        static_assert(&EditLevelLayer::onLevelInfo, "Hook not implemented");
-
-        LevelProgressDialog::show(this->m_level);
-    }
 };

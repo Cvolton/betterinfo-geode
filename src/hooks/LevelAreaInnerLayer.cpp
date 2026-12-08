@@ -15,9 +15,9 @@ class BI_DLL $modify(BILevelAreaInnerLayer, LevelAreaInnerLayer) {
      */
     void onLevelInfo(CCObject* sender){
         auto GLM = GameLevelManager::sharedState();
-        auto level = GLM->m_mainLevels->objectForKey(std::to_string(static_cast<CCMenuItemSpriteExtra*>(sender)->getTag()));
-        if(level) {
-            LevelProgressDialog::show(static_cast<GJGameLevel*>(level));
+        
+        if(auto level = typeinfo_cast<GJGameLevel*>(GLM->m_mainLevels->objectForKey(std::to_string(static_cast<CCMenuItemSpriteExtra*>(sender)->getTag())))) {
+            LevelStatsInfoPopup::create(level)->show();
         }
         /*auto layer = DailyViewLayer::scene(m_type == GJTimedLevelType::Weekly);
         auto transitionFade = CCTransitionFade::create(0.5, layer);
