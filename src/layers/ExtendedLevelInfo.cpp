@@ -121,7 +121,7 @@ void ExtendedLevelInfo::refreshInfoTexts() {
     infoText.str("");
     if(uploadDate != 0) {
         m_uploadDateEstimated = uploadDate;
-        m_secondaryValues.push_back(TimeUtils::timeToString(uploadDate, true));
+        m_secondaryValues.push_back(TimeUtils::timeToString(uploadDate, false));
         infoText << "\n<cj>Uploaded</c>: " << m_secondaryValues[offset++];
     } else if(!ServerUtils::isGDPS()) {
         m_secondaryValues.push_back(TimeUtils::timeToIsoDate(m_uploadDateEstimated));
@@ -129,7 +129,7 @@ void ExtendedLevelInfo::refreshInfoTexts() {
     }
 
     if(updateDate != 0) {
-        m_secondaryValues.push_back(TimeUtils::timeToString(updateDate, true));
+        m_secondaryValues.push_back(TimeUtils::timeToString(updateDate, false));
         infoText << "\n<cj>Updated</c>: " << m_secondaryValues[offset++];
     }
 
