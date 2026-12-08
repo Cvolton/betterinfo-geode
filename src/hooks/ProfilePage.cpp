@@ -14,6 +14,7 @@ namespace StaticStringHelper {
         switch(type){
             case 0: return "Enabled";
             case 1: return "Disabled";
+            case 2: return "Messages";
             default: return "Unknown";
         }
     }
@@ -74,10 +75,11 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
             << "\n<cp>Comment History:</c> " << StaticStringHelper::getMessageType(score->m_commentHistoryStatus);
 
         if(auto k62 = typeinfo_cast<CCInteger*>(score->getUserObject("key_62"_spr))) {
-            contentStream << "\n<cy>Mystery 2.209 feature (62):</c> " << StaticStringHelper::getMessageType(k62->getValue());
-        }
-        if(auto k63 = typeinfo_cast<CCInteger*>(score->getUserObject("key_63"_spr))) {
-            contentStream << "\n<cy>Mystery 2.209 feature (63):</c> " << StaticStringHelper::getMessageType(k63->getValue());
+            int messageState = k62->getValue();
+            if(auto k63 = typeinfo_cast<CCInteger*>(score->getUserObject("key_63"_spr))) {
+                if(k63->getValue() == 1) messageState = 0;
+            }
+            contentStream << "\n<cl>Group Invites:</c> " << StaticStringHelper::getMessageType(messageState);
         }
 
         contentStream << "\n";
