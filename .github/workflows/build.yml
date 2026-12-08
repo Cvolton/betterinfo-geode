@@ -41,6 +41,8 @@ jobs:
         with:
           combine: true
           target: ${{ matrix.config.target }}
+          bindings-ref: 'f8aec5d1f3df76d840dfd2609f02cef30dc6efdf'
+          configure-args: '-DSKIP_BUILDING_CODEGEN=OFF'
           build-args: '--parallel 16'
       
   package:
