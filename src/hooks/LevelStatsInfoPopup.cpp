@@ -31,7 +31,7 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
 
         ret += fmt::format("\n<cl>Total Jumps</c>: {}", m_level->m_jumps);
         if(m_level->isPlatformer()) {
-            ret += fmt::format("\n<cp>Best</c>: {}\n<cb>Best Time</c>: {}\n<co>Best Points</c>: {}",
+            ret += fmt::format("\n<cp>Best</c>: {}%\n<cb>Best Time</c>: {}\n<co>Best Points</c>: {}",
                 m_level->m_normalPercent,
                 TimeUtils::platformerTime(m_level->m_bestTime),
                 m_level->m_bestPoints
@@ -73,10 +73,15 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
             );
         }
 
-        if(stats->getPlay(m_level, false) != 0) ret += fmt::format("<cg>First played</c>: {}", TimeUtils::timeToString(stats->getPlay(m_level, false)));
-        if(stats->getPlay(m_level, true) != 0) ret += fmt::format("\n<cl>Last played</c>: {}", TimeUtils::timeToString(stats->getPlay(m_level, true)));
-        if(stats->getCompletion(m_level, false) > 0) ret += fmt::format("\n<cp>Completed</c>: {}", TimeUtils::timeToString(stats->getCompletion(m_level, false)));
-        if(stats->getCompletion(m_level, true) > 0) ret += fmt::format("\n<co>Completed (practice)</c>: {}", TimeUtils::timeToString(stats->getCompletion(m_level, true)));
+        auto firstPlayed = stats->getPlay(m_level, false);
+        auto lastPlayed = stats->getPlay(m_level, true);
+        auto normalCompletion = stats->getCompletion(m_level, false);
+        auto practiceCompletion = stats->getCompletion(m_level, true);
+
+        ret += fmt::format("<cg>First played</c>: {}", firstPlayed ? TimeUtils::timeToString(firstPlayed) : m_level->m_attempts ? "Unknown" :"Never");
+        ret += fmt::format("\n<cl>Last played</c>: {}", lastPlayed ? TimeUtils::timeToString(lastPlayed) : m_level->m_attempts ? "Unknown" :"Never");
+        if(m_level->m_normalPercent > 100) ret += fmt::format("\n<cp>Completed</c>: {}", normalCompletion ? TimeUtils::timeToString(normalCompletion) : "Unknown");
+        if(practiceCompletion > 0) ret += fmt::format("\n<co>Completed (practice)</c>: {}", TimeUtils::timeToString(practiceCompletion));
         //secondStream << "<co>Common fail:</c> " << commonFail.first << "% (" << commonFail.second << "x)\n";
 
         return ret;
