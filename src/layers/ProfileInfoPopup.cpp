@@ -21,18 +21,11 @@ namespace StaticStringHelper {
         }
     }
 
-    std::string getIconType(int type){
-        switch(type){
-            case 0: return "Cube";
-            case 1: return "Ship";
-            case 2: return "Ball";
-            case 3: return "UFO";
-            case 4: return "Wave";
-            case 5: return "Robot";
-            case 6: return "Spider";
-            case 7: return "Swingcopter";
-            default: return "None";
-        }
+    std::string getGroupInviteType(int gF, int gO){
+        if(gF == 1) return "Enabled";
+        if(gO == 1) return "Friends";
+        if(gO == 2) return "Disabled";
+        return "Unknown";
     }
 };
 
@@ -92,7 +85,7 @@ bool ProfileInfoPopup::init(GJUserScore* score) {
     rightMenu->addChild(createInfoRow("", ""));
     rightMenu->addChild(createInfoRow("<cg>Friend Req.:</c>", StaticStringHelper::getFriendRequestType(score->m_friendStatus)));
     rightMenu->addChild(createInfoRow("<cl>Messages:</c>", StaticStringHelper::getMessageType(score->m_messageState)));
-    rightMenu->addChild(createInfoRow("<cl>Group Invites:</c>", StaticStringHelper::getMessageType(score->m_groupStatus)));
+    rightMenu->addChild(createInfoRow("<cl>Group Invites:</c>", StaticStringHelper::getGroupInviteType(score->m_groupFriends, score->m_groupOthers)));
     rightMenu->addChild(createInfoRow("<cp>Comment History:</c>", StaticStringHelper::getMessageType(score->m_commentHistoryStatus)));
     rightMenu->addChild(createInfoRow("", ""));
     if(score->m_userID == GM->m_playerUserID) {
