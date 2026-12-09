@@ -1,4 +1,20 @@
 # Changelog
+## <cg>v4.5.0</c> (2026-12-09)
+* <cg>Updated</c> for Geode 6.1.0 and GD 2.209
+  * <cg>Added</c> <cl>Editor Sounds</c> and <cl>Level Lists</c> to <co>ID Search</c> in BetterInfo Menu
+  * <cg>Removed</c> <cl>Followed List</c> (it's part of the game now)
+  * <cg>Removed</c> <cl>Unread Marker</c> from <co>Legacy Messages</c> (server doesn't send the info)
+  * <cg>Removed</c> multiple hacks for RobTop's weird date-time handling
+  * <cg>Updated</c> <cl>Level Stats Info Popup</c>
+* <cg>Added</c> special handling for <cl>Daily Level Vaults</c> to <co>Filtered Search</c>
+  * Searching these specifically won't get you rate-limited
+  * Added un/locked filters
+* <cg>Made</c> <cl>level names</c> <cy>yellow</c> in <co>Daily Level History</c> if the level is also completed in normal mode
+* <cg>Added</c> <cl>stats migration</c> for stats that vanilla now also tracks
+  * Also works vice-versa, for example the vanilla Death Tracker is now used to infer completion dates
+* <cg>Reworked</c> Profile Info Popup (now hidden behind the vanilla (i) )
+* Other bugfixes & improvements
+
 ## <cg>v4.4.12</c> (2026-12-09)
 * Last release for GD 2.2081
 * <cg>Fixed</c> <cr>infinite loading</c> and a possible <cr>crash</c> in <co>Filtered Search</c>
