@@ -301,7 +301,7 @@ void BetterInfoStats::checkShouldMigrate() {
         m_canMigrate = checkDict(m_practiceAttemptDict, BetterInfo::stoi, [](GJGameLevel*, int attempts) { 
                 return attempts > 0; 
             }) || checkDict(m_normalDict, BetterInfo::strtol, [](GJGameLevel* level, time_t timestamp) { 
-                if(level->m_newNormalPercent2 < 100) return false;
+                if(level->m_newNormalPercent2 < 100 || level->isPlatformer()) return false;
 
                 auto firstPlayed = LevelUtils::firstPlayed(level);
                 return !((firstPlayed > 0 && timestamp >= firstPlayed) || timestamp <= 0 || timestamp >= INT_MAX);
