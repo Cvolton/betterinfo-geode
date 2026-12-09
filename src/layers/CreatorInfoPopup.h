@@ -17,8 +17,8 @@ class BI_DLL CreatorInfoPopup : public CvoltonAlertLayerStub, public LevelManage
     int m_tab = 1;
     bool m_loaded = false;
 public:
-    static CreatorInfoPopup* create(int userID);
-    bool init(int userID);
+    static CreatorInfoPopup* create(int userID, int tab = 1);
+    bool init(int userID, int tab = 1);
     void onClose(cocos2d::CCObject*);
     void onTab(cocos2d::CCObject*);
     CCMenuItemSpriteExtra* createTab(const char* text, const char* icon, int tab, bool current = false);

@@ -4,9 +4,9 @@
 #include <string>
 #include <asp/iter.hpp>
 
-CreatorInfoPopup* CreatorInfoPopup::create(int userID){
+CreatorInfoPopup* CreatorInfoPopup::create(int userID, int tab){
     auto ret = new CreatorInfoPopup();
-    if (ret && ret->init(userID)) {
+    if (ret && ret->init(userID, tab)) {
         //robert 1 :D
         ret->autorelease();
     } else {
@@ -17,9 +17,10 @@ CreatorInfoPopup* CreatorInfoPopup::create(int userID){
     return ret;
 }
 
-bool CreatorInfoPopup::init(int userID){
+bool CreatorInfoPopup::init(int userID, int tab){
     if(!CvoltonAlertLayerStub::init({380.0f, 210.0f}, 0.8f, 0x4B, 2)) return false;
     m_closeBtn->setVisible(false);
+    m_tab = tab;
 
     auto winSize = CCDirector::sharedDirector()->getWinSize();
     auto GLM = GameLevelManager::sharedState();

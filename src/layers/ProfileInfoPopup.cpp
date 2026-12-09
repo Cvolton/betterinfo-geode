@@ -1,4 +1,5 @@
 #include "ProfileInfoPopup.h"
+#include "CreatorInfoPopup.h"
 #include "../utils.hpp"
 
 namespace StaticStringHelper {
@@ -120,6 +121,13 @@ bool ProfileInfoPopup::init(GJUserScore* score) {
     hint->setOpacity(150);
     m_mainLayer->addChildAtPosition(hint, Anchor::Top, {0, -43});
 
+    auto levels = CCSprite::createWithSpriteFrameName("accountBtn_myLevels_001.png");
+    levels->setScale(.7f);
+    auto levelsBtn = Button::createWithNode(levels, [this](Button* btn) {
+        CreatorInfoPopup::create(m_score->m_userID, 0)->show();
+    });
+    m_mainLayer->addChildAtPosition(levelsBtn, Anchor::BottomRight, {-30, 30});
+;
     m_closeBtn->setVisible(false);
     
     return true;
