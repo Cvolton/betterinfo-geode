@@ -8,9 +8,47 @@
 using namespace geode::prelude;
 
 class BI_DLL $modify(LevelStatsInfoPopup) {
+    struct Fields {
+        std::string m_minGameVersion = "NA";
+        std::string m_maxGameVersion = "NA";
+        size_t m_objectsEstimated = 0;
+        async::TaskHolder<> m_extraInfoHolder;
+    };
+
     static void onModify(auto& self) {
         (void) self.setHookPriority("LevelInfoLayer::buildStatsText", Priority::Replace);
         (void) self.setHookPriority("LevelInfoLayer::buildInfoText", Priority::Replace);
+    }
+
+    bool init(GJGameLevel* level) {
+        if(!LevelStatsInfoPopup::init(level)) return false;
+
+        m_fields->m_extraInfoHolder.spawn(
+            "BetterInfo LevelStatsInfoPopup",
+            [this, level]() -> arc::Future<> {
+                auto levelString = BetterInfo::decodeBase64Gzip(level->m_levelString);
+                auto levelStringView = std::string_view(levelString);
+                co_await arc::yield();
+                
+                auto objectsEstimated = std::count(levelStringView.begin(), levelStringView.end(), ';');
+                co_await arc::yield();
+
+                auto [minVer, maxVer] = BetterInfo::gameVerForDecompressedLevelString(levelString);
+                co_await arc::yield();
+
+                co_await waitForMainThread([this, objectsEstimated = std::move(objectsEstimated), minVer = std::move(minVer), maxVer = std::move(maxVer)]() mutable {
+                    m_fields->m_objectsEstimated = std::move(objectsEstimated);
+                    m_fields->m_minGameVersion = std::move(minVer);
+                    m_fields->m_maxGameVersion = std::move(maxVer);
+                });
+            },
+            [self = Ref(this)] {
+                self->m_statsText->setString(self->buildStatsText().c_str());
+                self->m_infoText->setString(self->buildInfoText().c_str());
+            }
+        );
+
+        return true;
     }
 
     std::string buildStatsText() {
@@ -60,14 +98,23 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
         std::string ret;
         if(m_level->m_levelType == GJLevelType::Editor) {
             ret += fmt::format("<cp>Objects</c>: {}\n<cr>In Editor</c>: {}\n",
-                m_level->m_objectCount,
+                m_fields->m_objectsEstimated > 0 ? m_fields->m_objectsEstimated : m_level->m_objectCount,
                 TimeUtils::workingTime(m_level->m_workingTime)
             );
             if(m_level->m_workingTime2) ret += fmt::format("<cr>Editor (C)</c>: {}\n", TimeUtils::workingTime(m_level->m_workingTime2));
         } else {
-            ret += fmt::format("<cg>Game Version</c>: {}\n<cl>Objects</c>: {}\n<cy>Uploaded</c>: {}\n<cy>Updated</c>: {}\n",
-                LevelMetadata::getGameVersionName(m_level->m_gameVersion),
-                m_level->m_objectCount,
+            auto gameVersionName = LevelMetadata::getGameVersionName(m_level->m_gameVersion);
+            ret += fmt::format("<cg>Game Version</c>: {}", gameVersionName);
+            if(m_fields->m_maxGameVersion != "NA" && m_fields->m_minGameVersion != "NA" && gameVersionName != m_fields->m_maxGameVersion) {
+                if(m_fields->m_minGameVersion == m_fields->m_maxGameVersion) {
+                    ret += fmt::format(" (using {} objects)", m_fields->m_maxGameVersion);
+                } else {
+                    ret += fmt::format(" ({} objects, saved in {})", m_fields->m_minGameVersion, m_fields->m_maxGameVersion);
+                }
+            }
+            
+            ret += fmt::format("\n<cl>Objects</c>: {}\n<cy>Uploaded</c>: {}\n<cy>Updated</c>: {}\n",
+                m_fields->m_objectsEstimated > 0 ? m_fields->m_objectsEstimated : m_level->m_objectCount,
                 TimeUtils::timeToString(m_level->m_uploadDateUnix),
                 TimeUtils::timeToString(m_level->m_updateDateUnix)
             );

@@ -70,7 +70,8 @@ namespace BetterInfo {
     BI_DLL uint64_t timeInMs();
     BI_DLL float timeForLevelString(const std::string& levelString);
     BI_DLL int maxObjectIDForDecompressedLevelString(std::string_view levelString);
-    BI_DLL std::string gameVerForDecompressedLevelString(std::string_view levelString);
+    BI_DLL std::pair<std::string, std::string> gameVerForDecompressedLevelString(std::string_view levelString);
+    BI_DLL std::string gameVerStringForDecompressedLevelString(std::string_view levelString);
     BI_DLL int gameVerObjectForLevelStringHeader(std::string_view levelString);
 
     BI_DLL bool controllerConnected();

@@ -183,7 +183,7 @@ void ExtendedLevelInfo::setupAdditionalInfo() {
         auto fileSizeUncompressed = BetterInfo::fileSize(levelString.size());
         co_await arc::yield();
 
-        auto maxGameVersion = BetterInfo::gameVerForDecompressedLevelString(levelString);
+        auto maxGameVersion = BetterInfo::gameVerStringForDecompressedLevelString(levelString);
         co_await arc::yield();
 
         co_await waitForMainThread([this, objectsEstimated = std::move(objectsEstimated), fileSizeCompressed = std::move(fileSizeCompressed), fileSizeUncompressed = std::move(fileSizeUncompressed), maxGameVersion = std::move(maxGameVersion)]() mutable {

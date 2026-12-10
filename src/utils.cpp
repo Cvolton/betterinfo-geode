@@ -595,7 +595,7 @@ int BetterInfo::maxObjectIDForDecompressedLevelString(std::string_view levelStri
     return maxID;
 }
 
-std::string BetterInfo::gameVerForDecompressedLevelString(std::string_view levelString) {
+std::pair<std::string, std::string> BetterInfo::gameVerForDecompressedLevelString(std::string_view levelString) {
     const std::map<int, std::string> maximums = {
         {43, "1.0"},
         {46, "1.1"},
@@ -617,13 +617,19 @@ std::string BetterInfo::gameVerForDecompressedLevelString(std::string_view level
     
     for(auto [key, value] : maximums) {
         if(maxObjectID <= key) {
-            if(gameVerObject > key && maximums.contains(gameVerObject)) value = fmt::format("{} / {}", value, maximums.at(gameVerObject));
+            if(gameVerObject > key && maximums.contains(gameVerObject)) return {value, maximums.at(gameVerObject)};
 
-            return value;
+            return {value, value};
         }
     }
 
-    return "2.3+";
+    return {"2.3+", "2.3+"};
+}
+
+std::string BetterInfo::gameVerStringForDecompressedLevelString(std::string_view levelString) {
+    auto [minVer, maxVer] = gameVerForDecompressedLevelString(levelString);
+    if(minVer == maxVer) return minVer;
+    return fmt::format("{} / {}", minVer, maxVer);
 }
 
 int BetterInfo::gameVerObjectForLevelStringHeader(std::string_view levelString) {
