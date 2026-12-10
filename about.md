@@ -52,7 +52,7 @@ Misc Bugfixes mod is highly recommended to be enabled while using this mod, keep
 - Geode people and GDP people
 
 ## Privacy
-This mod requests additional information from geometrydash.eu on every launch (except for the very first one, where it is delayed). During this, your IP address and basic version and platform information are transmitted. Nothing that identifies your Geometry Dash account is sent. This is used to facilitate the Claimable Lists check, faster Filtered Search and display notices on launch. See the [privacy policy](https://geometrydash.eu/mods/miscbugfixes/privacy/) for more information.
+This mod requests additional information from geometrydash.eu on every launch (except for the very first one, where it is delayed). During this, your IP address and basic version and platform information are transmitted. Nothing that identifies your Geometry Dash account is sent. This is used to facilitate the Claimable Lists check, faster Filtered Search and display notices on launch. See the [privacy policy](https://geometrydash.eu/mods/betterinfo/privacy/) for more information.
 
 Additionally, the mod also looks up missing usernames and exact level dates using the GDHistory project, which has its own [privacy policy](https://history.geometrydash.eu/privacy/).
 
