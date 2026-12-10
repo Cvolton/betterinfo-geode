@@ -63,15 +63,23 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
                 m_level->m_objectCount,
                 TimeUtils::workingTime(m_level->m_workingTime)
             );
-            if(m_level->m_workingTime2) ret += fmt::format("<cr>Editor (C)</c>: {}\n\n", TimeUtils::workingTime(m_level->m_workingTime2));
+            if(m_level->m_workingTime2) ret += fmt::format("<cr>Editor (C)</c>: {}\n", TimeUtils::workingTime(m_level->m_workingTime2));
         } else {
-            ret += fmt::format("<cg>Game Version</c>: {}\n<cl>Objects</c>: {}\n<cy>Uploaded</c>: {}\n<cy>Updated</c>: {}\n\n",
+            ret += fmt::format("<cg>Game Version</c>: {}\n<cl>Objects</c>: {}\n<cy>Uploaded</c>: {}\n<cy>Updated</c>: {}\n",
                 LevelMetadata::getGameVersionName(m_level->m_gameVersion),
                 m_level->m_objectCount,
                 TimeUtils::timeToString(m_level->m_uploadDateUnix),
                 TimeUtils::timeToString(m_level->m_updateDateUnix)
             );
         }
+
+        if(m_level->m_workingTime > 0) {
+            ret += fmt::format("<cp>In Editor</c>: {}\n", TimeUtils::workingTime(m_level->m_workingTime));
+        }
+        if(m_level->m_workingTime2 > 0) {
+            ret += fmt::format("<cp>Editor (C)</c>: {}\n", TimeUtils::workingTime(m_level->m_workingTime2));
+        }
+        ret += "\n";
 
         auto firstPlayed = stats->getPlay(m_level, false);
         auto lastPlayed = stats->getPlay(m_level, true);
