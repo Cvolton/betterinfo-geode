@@ -77,21 +77,31 @@ class BI_DLL $modify(BICommentCell, CommentCell) {
              * Add comments InfoLayer button
              */
             if(b->m_hasLevelID) {
-                auto commentsSprite = CCSprite::createWithSpriteFrameName("GJ_chatBtn_001.png");
-                commentsSprite->setScale(smallCommentsMode ? 0.35f : 0.5f);
-                auto commentsButton = CCMenuItemSpriteExtra::create(
-                    commentsSprite,
-                    this,
-                    menu_selector(BICommentCell::onLevelInfoNoLoad)
-                );
+                if(auto levelIdBtn = menu->getChildByID("level-id-button")) {
+                    auto commentsSprite = CCSprite::createWithSpriteFrameName("GJ_chatBtn_001.png");
+                    commentsSprite->setScale(smallCommentsMode ? 0.35f : 0.35f);
+                    auto commentsButton = CCMenuItemSpriteExtra::create(
+                        commentsSprite,
+                        this,
+                        menu_selector(BICommentCell::onLevelInfoNoLoad)
+                    );
 
-                CCPoint smallPosition(206 - (winSize.width / 2), 24.5f - (winSize.height / 2));
-                CCPoint largePosition(154 - (winSize.width / 2), 60 - (winSize.height / 2));
-                commentsButton->setPosition(smallCommentsMode ? smallPosition : largePosition);
-                commentsButton->setSizeMult(1.2f);
-                commentsButton->setID("comments-button"_spr);
+                    if(!smallCommentsMode) {
+                        auto levelIdBtnWidth = levelIdBtn->getScaledContentWidth();
+                        auto commentsBtnWidth = commentsButton->getScaledContentWidth();
 
-                menu->addChild(commentsButton);
+                        auto targetLevelIdBtnWidth = (levelIdBtnWidth - commentsBtnWidth - 2);
+                        levelIdBtn->setScale(targetLevelIdBtnWidth / levelIdBtnWidth);
+                        levelIdBtn->setPositionX(levelIdBtn->getPositionX() + commentsButton->getScaledContentSize().width / 2 + 6);
+                    }
+
+                    CCPoint position(levelIdBtn->getPosition() - CCPoint(levelIdBtn->getScaledContentSize().width / 2 + commentsButton->getScaledContentSize().width / 2 + 3, 0));
+                    commentsButton->setPosition(position);
+                    commentsButton->setSizeMult(1.2f);
+                    commentsButton->setID("comments-button"_spr);
+    
+                    menu->addChild(commentsButton);
+                }
             }
 
             /**
