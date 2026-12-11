@@ -318,7 +318,10 @@ void BetterInfoStats::offerMigration() {
         "No",
         "Yes",
         [this](FLAlertLayer* layer, bool btn2) {
-            if(!btn2) return;
+            if(!btn2) {
+                m_refusedMigration = true;
+                return;
+            }
 
             if(!asp::fs::copy(Mod::get()->getSaveDir() / "CCBetterInfoStats.dat", Mod::get()->getSaveDir() / fmt::format("CCBetterInfoStats-premigration-{}.dat", std::time(nullptr)))) {
                 log::error("Failed to back up CCBetterInfoStats.dat before migration");
