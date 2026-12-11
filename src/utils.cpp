@@ -202,6 +202,8 @@ bool BetterInfo::isAdvancedEnabled(GJSearchObject* searchObject) {
 }
 
 bool BetterInfo::isVaultType(GJSearchObject* searchObject) {
+    if(!searchObject) return false;
+
     return searchObject->m_searchType == SearchType::DailyVault
     || searchObject->m_searchType == SearchType::WeeklyVault
     || searchObject->m_searchType == SearchType::EventVault;
