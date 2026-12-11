@@ -398,7 +398,6 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
 
             for(auto text : json) {
                 auto key = ServerUtils::getSearchObjectKey(searchObject);
-                log::debug("cache store key: {}", key);
                 
                 ParsedResponse ret;
                 ret.m_response = std::make_unique<std::string>(text.asString().unwrapOrDefault());
