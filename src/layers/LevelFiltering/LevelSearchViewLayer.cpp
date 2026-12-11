@@ -27,6 +27,19 @@ public:
             m_owner->loadPage();
         }
     }
+
+    virtual bool cellPerformedAction(TableViewCell* cell, int listType, CellAction action, cocos2d::CCNode* parent) {
+        auto ret = LevelBrowserLayer::cellPerformedAction(cell, listType, action, parent);
+        if(action == CellAction::ClaimRecall) {
+            if(auto chest = Ref(this->getChildByType<RewardUnlockLayer>())) {
+                chest->removeFromParentAndCleanup(false);
+                chest->m_scene = m_owner;
+                m_owner->addChild(chest);
+                m_owner->loadPage();
+            }
+        }
+        return ret;
+    }
 };
 
 LevelSearchViewLayer* LevelSearchViewLayer::create(std::deque<GJGameLevel*> allLevels, BISearchObject searchObj) {
