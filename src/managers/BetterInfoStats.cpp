@@ -319,6 +319,12 @@ void BetterInfoStats::offerMigration() {
         "Yes",
         [this](FLAlertLayer* layer, bool btn2) {
             if(!btn2) {
+                PopupManager::get().quickPopup(
+                    "BetterInfo Level Stats",
+                    "Level statistics were not imported. You can always import them later by pressing the <cy>Import</c> button in the BetterInfo settings.",
+                    "OK"
+                ).showQueue();
+
                 m_refusedMigration = true;
                 return;
             }
