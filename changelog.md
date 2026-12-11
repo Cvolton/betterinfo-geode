@@ -1,4 +1,11 @@
 # Changelog
+## <cg>v4.5.1</c> (2026-12-11)
+* <cg>Added</c> <cl>more info</c> to <cl>Level Stats Info Popup</c>
+* <cg>Fixed</c> <cl>migration refusal</c> <cr>not saving</c>
+* <cg>Fixed</c> a <cr>crash</c> when opening <cl>filters</c> in <co>Played & Completed Filtered Search</c>
+* <cg>Fixed</c> <cl>show level comments</c> button <cr>overlapping</c> go to level in <co>comment history comments</c>
+* <cg>Fixed</c> <cl>recall chest claims</c> being <cr>invisible</c> in <co>Filtered Search</c>
+
 ## <cg>v4.5.0</c> (2026-12-09)
 * <cg>Updated</c> for Geode 6.1.0 and GD 2.209
   * <cg>Added</c> <cl>Editor Sounds</c> and <cl>Level Lists</c> to <co>ID Search</c> in BetterInfo Menu
