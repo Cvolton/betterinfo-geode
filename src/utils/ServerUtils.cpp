@@ -173,7 +173,7 @@ ServerUtils::ParsedResponse ServerUtils::parseResponse(const web::WebResponse& r
 }
 
 template <typename T>
-CCArray* cacheSearchResult(const std::string& key, const std::vector<Ref<T>>& levels, std::string_view pageData) {
+CCArray* cacheSearchResult(const std::string& key, const std::vector<Ref<T>>& levels, std::string_view pageData, bool store = true) {
     auto GLM = GameLevelManager::sharedState();
 
     CCArray* levelArray = CCArray::create();
@@ -181,8 +181,10 @@ CCArray* cacheSearchResult(const std::string& key, const std::vector<Ref<T>>& le
         levelArray->addObject(level);
     }
 
-    if(key.length() < 255) GLM->storeSearchResult(levelArray, std::string(pageData.data(), pageData.size()), key.c_str());
-    else s_cache[key] = levelArray;
+    if(store) {
+        if(key.length() < 255) GLM->storeSearchResult(levelArray, std::string(pageData.data(), pageData.size()), key.c_str());
+        else s_cache[key] = levelArray;
+    }
 
     return levelArray;
 }
@@ -360,7 +362,6 @@ void ServerUtils::fetchCachableTypes() {
             auto json = response.json().unwrapOrDefault();
             for(auto& [key, value] : json) {
                 if(auto str = value["name"].asString()) {
-                    log::info("cachable type {}: {}", key, str.unwrap());
                     s_cachableTypes[BetterInfo::stoi(key)] = str.unwrap();
                 }
             }
@@ -398,7 +399,8 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
 
             for(auto text : json) {
                 auto key = ServerUtils::getSearchObjectKey(searchObject);
-                
+                searchObject->m_page++;
+
                 ParsedResponse ret;
                 ret.m_response = std::make_unique<std::string>(text.asString().unwrapOrDefault());
                 ret.m_ok = true;
@@ -413,9 +415,11 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
                 }
 
                 ret.m_parts = std::move(responseParts);
+                if(!ret.m_ok) {
+                    continue;
+                }
 
                 ServerUtils::processLevelResponse([](auto, bool, bool){}, ret, key);
-                searchObject->m_page++;
             }
 
             callback(true);
@@ -425,6 +429,11 @@ void ServerUtils::loadCachableType(int typeID, std::function<void(bool success)>
 
 void ServerUtils::processLevelResponse(std::function<void(std::shared_ptr<std::vector<Ref<GJGameLevel>>>, bool success, bool explicitError)> callback, const ParsedResponse& parsed, const std::string& key, bool cacheLevels) {
     auto levels = std::make_shared<std::vector<Ref<GJGameLevel>>>();
+
+    if(parsed.m_parts.size() < 4) {
+        callback(levels, false, parsed.m_explicitError);
+        return;
+    }
 
     std::string_view levelData = parsed.m_parts[0];
     std::string_view userData = parsed.m_parts[1];
@@ -438,7 +447,7 @@ void ServerUtils::processLevelResponse(std::function<void(std::shared_ptr<std::v
         return GJGameLevel::create(BetterInfo::responseToDict(currentLevel), false);
     }).collect<std::vector<Ref<GJGameLevel>>>();
 
-    CCArray* levelArray = cacheSearchResult(key, *levels, pageData);
+    CCArray* levelArray = cacheSearchResult(key, *levels, pageData, cacheLevels);
     GameLevelManager::sharedState()->saveFetchedLevels(levelArray);
 
     callback(levels, true, false);

@@ -329,7 +329,7 @@ arc::Future<> BetterInfoCache::cacheLevelBatch(std::vector<int> levelIDs, bool r
                 }
 
                 log::debug("Cached batch of levels, size: {}", levels->size());
-            });
+            }, false);
         });
 
         co_await arc::sleep(asp::Duration::fromSecs(30));
