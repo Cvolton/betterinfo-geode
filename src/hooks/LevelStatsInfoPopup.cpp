@@ -97,11 +97,9 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
 
         std::string ret;
         if(m_level->m_levelType == GJLevelType::Editor) {
-            ret += fmt::format("<cp>Objects</c>: {}\n<cr>In Editor</c>: {}\n",
-                m_fields->m_objectsEstimated > 0 ? m_fields->m_objectsEstimated : m_level->m_objectCount,
-                TimeUtils::workingTime(m_level->m_workingTime)
+            ret += fmt::format("<cl>Objects</c>: {}\n",
+                m_level->m_objectCount
             );
-            if(m_level->m_workingTime2) ret += fmt::format("<cr>Editor (C)</c>: {}\n", TimeUtils::workingTime(m_level->m_workingTime2));
         } else {
             auto gameVersionName = LevelMetadata::getGameVersionName(m_level->m_gameVersion);
             ret += fmt::format("<cg>Game Version</c>: {}", gameVersionName);
