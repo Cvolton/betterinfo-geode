@@ -16,8 +16,8 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
     };
 
     static void onModify(auto& self) {
-        (void) self.setHookPriority("LevelInfoLayer::buildStatsText", Priority::Replace);
-        (void) self.setHookPriority("LevelInfoLayer::buildInfoText", Priority::Replace);
+        (void) self.setHookPriority("LevelStatsInfoPopup::buildStatsText", Priority::Replace);
+        (void) self.setHookPriority("LevelStatsInfoPopup::buildInfoText", Priority::Replace);
     }
 
     bool init(GJGameLevel* level) {
@@ -133,7 +133,7 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
 
         ret += fmt::format("<cg>First played</c>: {}", firstPlayed ? TimeUtils::timeToString(firstPlayed) : m_level->m_attempts ? "Unknown" :"Never");
         ret += fmt::format("\n<cl>Last played</c>: {}", lastPlayed ? TimeUtils::timeToString(lastPlayed) : m_level->m_attempts ? "Unknown" :"Never");
-        if(m_level->m_normalPercent > 100) ret += fmt::format("\n<cp>Completed</c>: {}", normalCompletion ? TimeUtils::timeToString(normalCompletion) : "Unknown");
+        if(m_level->m_normalPercent >= 100) ret += fmt::format("\n<cp>Completed</c>: {}", normalCompletion ? TimeUtils::timeToString(normalCompletion) : "Unknown");
         if(practiceCompletion > 0) ret += fmt::format("\n<co>Completed (practice)</c>: {}", TimeUtils::timeToString(practiceCompletion));
         //secondStream << "<co>Common fail:</c> " << commonFail.first << "% (" << commonFail.second << "x)\n";
 
