@@ -237,14 +237,21 @@ bool ExtendedLevelInfo::init(GJGameLevel* level){
     descBg->setID("description-background"_spr);
 
     auto descText = BetterInfo::fixNullByteCrash(BetterInfo::fixColorCrashes(m_level->getUnpackedLevelDescription()));
-    size_t descLength = descText.length();
-    float descDelimiter = 1;
-    if(descLength > 140) descLength = 140;
-    if(descLength > 70) descDelimiter = ((((140 - descLength) / 140) * 0.3f) + 0.7f);
-    auto description = TextArea::create(descText, "chatFont.fnt", 1, 295 / descDelimiter, {0.5f,0.5f}, 20, false, 0);
+    GameToolbox::stripNonBreakingSpaces(descText);
+    ensureEmotesAreLoaded();
+
+    constexpr int maxEmotes = 5;
+    constexpr int maxLength = 180;
+    int descLength = EmoteSprite::effectiveLength(descText, maxEmotes);
+    if(descLength > maxLength) descLength = maxLength;
+
+    float descDelimiter = 1.f;
+    if(descLength > 70) descDelimiter = (((180.f - descLength) / static_cast<float>(maxLength)) * 0.3f) + 0.7f;
+
+    auto description = TextArea::create(descText, "chatFont.fnt", 1.f, 324.5f / descDelimiter, {0.5f, 0.5f}, 20.f, true, maxEmotes);
     description->setScale(descDelimiter);
-    description->setAnchorPoint({1,1});
-    description->setPosition( ( (description->getContentSize() / 2 ) * descDelimiter ) + (CCPoint(340,55) / 2) );
+    description->setAnchorPoint({0.5f, 0.5f});
+    description->setPosition({340.f / 2.f, (55.f / 2.f) + 1.f});
     auto descSprite = CCSprite::create();
     descSprite->addChild(description);
     descSprite->setContentSize({340,55});
