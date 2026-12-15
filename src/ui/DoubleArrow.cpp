@@ -31,6 +31,9 @@ DoubleArrow* DoubleArrow::create(bool flipped, bool usePopupTexture) {
 }
 
 void DoubleArrow::changeTexture(const char* texture) {
+    if(m_firstArrow) m_firstArrow->removeFromParent();
+    if(m_secondArrow) m_secondArrow->removeFromParent();
+
     m_firstArrow = CCSprite::createWithSpriteFrameName(texture);
     m_firstArrow->setPosition({35,25});
     m_firstArrow->setFlipX(m_flipped);
