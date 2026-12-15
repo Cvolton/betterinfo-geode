@@ -274,8 +274,7 @@ void ServerUtils::getOnlineLevels(GJSearchObject* searchObject, std::function<vo
     postString += "&secret=Wmfd2893gb7";
 
     if(cacheLevels && ServerUtils::isCachableType((int) searchObject->m_searchType)) {
-        log::debug("getOnlineLevels lookup key: {}", ServerUtils::getSearchObjectKey(searchObject));
-        ServerUtils::loadCachableType((int) searchObject->m_searchType, [searchObject, callback, cacheLevels](bool success) {
+        ServerUtils::loadCachableType((int) searchObject->m_searchType, [searchObject = Ref(searchObject), callback, cacheLevels](bool success) {
             s_cachableTypes.erase((int) searchObject->m_searchType);
             if(auto storedLevels = ServerUtils::getStoredOnlineLevels(ServerUtils::getSearchObjectKey(searchObject))) {
                 std::vector<Ref<GJGameLevel>> levels;
