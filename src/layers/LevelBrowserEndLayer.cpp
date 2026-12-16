@@ -158,8 +158,14 @@ void LevelBrowserEndLayer::loadLevelsFinished(cocos2d::CCArray* levels, const ch
     if(m_infoLayer) m_min = m_infoLayer->m_page;
 
     if(m_max == 0) {
-        if(m_levelBrowserLayer) m_levelBrowserLayer->m_searchObject->m_page *= 2;
-        if(m_infoLayer) m_infoLayer->m_page *= 2;
+        if(m_levelBrowserLayer) {
+            if(m_levelBrowserLayer->m_searchObject->m_page <= 0) return onClose(nullptr);
+            m_levelBrowserLayer->m_searchObject->m_page *= 2;
+        }
+        if(m_infoLayer) {
+            if(m_infoLayer->m_page <= 0) return onClose(nullptr);
+            m_infoLayer->m_page *= 2;
+        }
 
         getOnlineLevels();
 
@@ -167,7 +173,7 @@ void LevelBrowserEndLayer::loadLevelsFinished(cocos2d::CCArray* levels, const ch
         return;
     }
 
-    if(m_max - m_min == 1 && m_max != 0) {
+    if(m_max - m_min <= 1 && m_max != 0) {
         onClose(nullptr);
         return;
     }
@@ -202,7 +208,7 @@ void LevelBrowserEndLayer::loadLevelsFailed(const char* key){
         m_maxReached = m_lastLoad;
     }
 
-    if(m_max - m_min == 1) {
+    if(m_max - m_min <= 1) {
         onClose(nullptr);
         return;
     };
