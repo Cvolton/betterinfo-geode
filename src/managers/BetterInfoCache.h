@@ -68,4 +68,6 @@ public:
 
 	void cacheLevelDates(GJGameLevel* level);
 	const CachedLevelDate& getLevelDates(int levelID);
+
+	bool isLoadingStarted() const;
 };

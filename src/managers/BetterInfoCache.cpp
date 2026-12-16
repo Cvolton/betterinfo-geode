@@ -228,13 +228,12 @@ void BetterInfoCache::saveJson() {
     });
 }
 
-//TODO remove ifdef after next geode update
-//or maybe not apparently this can also crash when its called too early???
-#if not defined(GEODE_IS_MACOS) && not defined(GEODE_IS_IOS)
 $on_mod(DataSaved) {
-    BetterInfoCache::sharedState()->saveJson();
+    auto cache = BetterInfoCache::sharedState();
+    
+    if(!cache->isLoadingStarted()) return;
+    cache->saveJson();
 }
-#endif
 
 /**
  * User Score Caching
@@ -508,4 +507,8 @@ const BetterInfoCache::CachedLevelDate& BetterInfoCache::getLevelDates(int level
 
     static CachedLevelDate emptyDate = {"", "", 0, 0};
     return emptyDate;
+}
+
+bool BetterInfoCache::isLoadingStarted() const {
+    return m_loadingStarted;
 }
