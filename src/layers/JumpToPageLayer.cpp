@@ -65,7 +65,7 @@ void JumpToPageLayer::onReset(cocos2d::CCObject* sender)
 }
 
 int JumpToPageLayer::pageNumber(){
-    return BetterInfo::stoi(m_textNode->getString());
+    return std::max(1, BetterInfo::stoi(m_textNode->getString()));
 }
 
 void JumpToPageLayer::onLast(cocos2d::CCObject* sender)
