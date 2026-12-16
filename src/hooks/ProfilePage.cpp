@@ -42,6 +42,7 @@ class BI_DLL $modify(BIProfilePage, ProfilePage) {
      * Hooks
      */
     void onInfo(CCObject* sender) {
+        if(!this->m_score) return;
         ProfileInfoPopup::create(this->m_score)->show();
     }
 
