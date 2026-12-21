@@ -64,7 +64,7 @@ class BI_DLL $modify(LevelStatsInfoPopup) {
         }
 
         if(practiceAttempts > 0) {
-            ret += fmt::format("\n<co>Practice attempts</c>: {}", practiceAttempts);
+            ret += fmt::format("\n<co>Practice Attempts</c>: {}", practiceAttempts);
         }
 
         ret += fmt::format("\n<cl>Total Jumps</c>: {}", m_level->m_jumps);
