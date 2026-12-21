@@ -238,7 +238,7 @@ bool ExtendedLevelInfo::init(GJGameLevel* level){
 
     auto descText = BetterInfo::fixNullByteCrash(BetterInfo::fixColorCrashes(m_level->getUnpackedLevelDescription()));
     GameToolbox::stripNonBreakingSpaces(descText);
-    ensureEmotesAreLoaded();
+    // ensureEmotesAreLoaded();
 
     constexpr int maxEmotes = 5;
     constexpr int maxLength = 180;
