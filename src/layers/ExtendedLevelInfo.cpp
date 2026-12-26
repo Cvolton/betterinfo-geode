@@ -248,7 +248,7 @@ bool ExtendedLevelInfo::init(GJGameLevel* level){
     float descDelimiter = 1.f;
     if(descLength > 70) descDelimiter = (((180.f - descLength) / static_cast<float>(maxLength)) * 0.3f) + 0.7f;
 
-    auto description = TextArea::create(descText, "chatFont.fnt", 1.f, 324.5f / descDelimiter, {0.5f, 0.5f}, 20.f, true, maxEmotes);
+    auto description = TextArea::create(descText, "chatFont.fnt", 1.f, 324.5f / descDelimiter, {0.5f, 0.5f}, 20.f, false, maxEmotes);
     description->setScale(descDelimiter);
     description->setAnchorPoint({0.5f, 0.5f});
     description->setPosition({340.f / 2.f, (55.f / 2.f) + 1.f});
