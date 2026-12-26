@@ -1,6 +1,14 @@
 # Changelog
+## <cg>v4.5.2</c> (2026-12-26)
+* <cg>Fixed</c> <cl>editor times</c> showing up <cr>twice</c> in <co>Level Stats Info Popup</c>
+* <cg>Fixed</c> <cl>completion date</c> <cr>not showing up</c> in <co>Level Stats Info Popup</c>
+* <cg>Fixed</c> <cl>Practice Attempts</c> capitalization in <co>Level Stats Info Popup</c>
+* <cg>Fixed</c> a rare <cr>crash</c> in <co>Find Last Page</c> when the search is actually infinite
+* <cg>Fixed</c> <cl>emoji</c> and <cl>text positioning</c> in <co>Extended Level Info</c>
+* Other bugfixes & improvements
+
 ## <cg>v4.5.1</c> (2026-12-11)
-* <cg>Added</c> <cl>more info</c> to <cl>Level Stats Info Popup</c>
+* <cg>Added</c> <cl>more info</c> to <co>Level Stats Info Popup</c>
 * <cg>Fixed</c> <cl>migration refusal</c> <cr>not saving</c>
 * <cg>Fixed</c> a <cr>crash</c> when opening <cl>filters</c> in <co>Played & Completed Filtered Search</c>
 * <cg>Fixed</c> <cl>show level comments</c> button <cr>overlapping</c> go to level in <co>comment history comments</c>
